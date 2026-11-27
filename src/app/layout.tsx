@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   title: 'Averon Dev Hero',
   description:
     'I transform ambitious ideas into intelligent digital products through AI, modern web technologies, and cross-platform mobile experiences.',
+  // Google Search Console ownership check; keep it after verification, or Google un-verifies the site
+  verification: {
+    google: 'SW255y4MrcbNdfl4UK324c6j-ji3r6pD86Rgcx0ArD0',
+  },
 };
 
 export const viewport: Viewport = {
