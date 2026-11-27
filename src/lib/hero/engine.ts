@@ -21,7 +21,8 @@ export interface HeroElements {
  * and the pointer effects, all from one render loop. The loop pauses while the hero is off-screen
  * or the tab is hidden, and stays paused (one still frame) when reduced motion is requested.
  *
- * Sets `data-ready` on `hero` after the first frame so CSS can fade the scene in, and `data-no3d`
+ * Sets `data-ready` on `hero` after the first frame so CSS can fade the scene in, `data-maps` once
+ * the Earth's maps are drawn, and `data-no3d`
  * on `hero` / `data-nocube` on `stage` when a scene cannot run, so CSS can show its stand-in.
  * Returns a function that stops everything and frees the GPU resources.
  */
@@ -35,9 +36,12 @@ export function startHeroEngine({ hero, stage, spaceCanvas, holoCanvas, astro, s
 
   let space: SpaceScene | null = null;
   try {
-    // Redraw once the Earth's maps are in (matters when the loop is paused, e.g. reduced motion)
+    // Redraw once the Earth's maps are in (matters when the loop is paused, e.g. reduced motion).
+    // `data-maps` marks that moment, so screenshots can wait for the finished planet.
     space = createSpaceScene(spaceCanvas, hero, stage, () => {
-      if (!disposed) render();
+      if (disposed) return;
+      render();
+      hero.dataset.maps = '';
     });
   } catch (error) {
     console.warn('Space scene:', error);

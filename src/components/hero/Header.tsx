@@ -1,9 +1,8 @@
 import Image from 'next/image';
-import { SoonButton } from './ComingSoon';
+import { ButtonLink } from '@/components/ui/Button';
+import { ArrowRightIcon } from '@/components/ui/icons';
+import { NAV } from '@/content/site';
 import styles from './hero.module.css';
-
-/** Sections the nav will link to once they exist. */
-const SECTIONS = ['Projects', 'Skills', 'Experience', 'About', 'Contact'] as const;
 
 export default function Header() {
   return (
@@ -12,18 +11,16 @@ export default function Header() {
         <Image src="/images/averon-logo.webp" width={309} height={240} alt="Averon Dev" loading="eager" unoptimized />
       </div>
       <nav className={styles.nav} aria-label="Sections">
-        <button type="button" className={styles.on} aria-current="page">
-          Home
-        </button>
-        {SECTIONS.map((name) => (
-          <SoonButton key={name} what={`${name} section`}>
-            {name}
-          </SoonButton>
+        {NAV.map(({ label, href }, i) => (
+          <a key={href} href={href} className={i === 0 ? styles.on : undefined} aria-current={i === 0 ? 'page' : undefined}>
+            {label}
+          </a>
         ))}
       </nav>
-      <SoonButton what="Contact section" className={`${styles.btn} ${styles.primary}`}>
-        Let&apos;s Connect →
-      </SoonButton>
+      <ButtonLink href="#contact" variant="primary">
+        Let&apos;s Connect
+        <ArrowRightIcon />
+      </ButtonLink>
     </header>
   );
 }

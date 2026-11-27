@@ -1,3 +1,5 @@
+import { EQUIRECT_GLSL } from '../../gl/glsl/equirect';
+
 /**
  * Fragment shader for the holographic AI cube.
  *
@@ -192,3 +194,50 @@ void main(){
   gl_FragColor = vec4(col, alpha);
 }
 `;
+
+/** A holographic Earth inside the glass, drawn where the "AI" label would be. */
+const GLOBE_GLSL = /* glsl */ `  // a holographic Earth: continents from the land mask, a graticule and a bright rim, with the
+  // far side showing faintly through the near side. Radius 0.3 keeps it inside the inner frame.
+  vec3 go = globeRot * o, gd = globeRot * d;
+  float gb = dot(go, gd), gh = gb * gb - (dot(go, go) - 0.09);
+  if (gh > 0.0) {
+    float gs = sqrt(gh);
+    for (int k = 0; k < 2; k++) {
+      vec3 sp = (go + gd * (k == 0 ? gs - gb : -gs - gb)) / 0.3;
+      vec2 guv = vec2(atan(sp.x, sp.z) / 6.2831853 + 0.5, 0.5 - asin(clamp(sp.y, -1.0, 1.0)) / 3.1415927);
+      float landMask = 1.0 - smoothstep(0.35, 0.65, equirect(land, guv).r);
+      float gx = abs(fract(guv.x * 12.0 + 0.5) - 0.5), gy = abs(fract(guv.y * 6.0 + 0.5) - 0.5);
+      float grid = max(exp(-gx / 0.02), exp(-gy / 0.035));
+      float fres = 1.0 - abs(dot(sp, gd));
+      vec3 tint = mix(CYAN, VIOLET, smoothstep(-0.7, 0.7, sp.x * 0.7 - sp.y * 0.6));
+      float glow = landMask * 0.6 + grid * 0.2 + pow(fres, 3.0) * 0.95 + 0.03;
+      col += tint * glow * (k == 0 ? 0.25 : 0.8);
+    }
+  }
+
+`;
+
+/** Replaces the text from `start` up to (not including) `end`; throws if either is missing. */
+function replaceBetween(source: string, start: string, end: string, replacement: string): string {
+  const a = source.indexOf(start);
+  const b = a < 0 ? -1 : source.indexOf(end, a);
+  if (b < 0) throw new Error(`holo shader: can't find "${a < 0 ? start : end}"`);
+  return source.slice(0, a) + replacement + source.slice(b);
+}
+
+/**
+ * The cube's shader, with options. `label`: the extruded "AI". `globe`: a holographic Earth inside
+ * instead, without the glowing core (it needs a `land` map, r = water, and a `globeRot` matrix).
+ * The defaults return the hero's shader exactly as it is.
+ */
+export function holoFragment({ label = true, globe = false }: { label?: boolean; globe?: boolean } = {}): string {
+  let s = HOLO_FRAGMENT;
+  if (!label) s = replaceBetween(s, '  // extruded "AI"', '  col *= 1.0 - smoothstep(0.72, 0.99, length(uv));', '');
+  if (globe) {
+    s = replaceBetween(s, 'uniform sampler2D label;', '\n', 'uniform sampler2D land;\nuniform mat3 globeRot;');
+    s = replaceBetween(s, '\nvoid main(){', '\nvoid main(){', `\n${EQUIRECT_GLSL}\n`);
+    s = replaceBetween(s, '  // volumetric core', '  if (hit) {', '');
+    s = replaceBetween(s, '  col *= 1.0 - smoothstep(0.72, 0.99, length(uv));', '  col *= 1.0 - smoothstep(0.72, 0.99, length(uv));', GLOBE_GLSL);
+  }
+  return s;
+}

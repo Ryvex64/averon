@@ -1,14 +1,35 @@
 /* Layout: copy on the left, a 3D space stage on the right; stacked on phones. One dark look. */
 
+/* Transparent: the page's shared sky (SkyCanvas) shows through around the Earth */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: max(760px, 100vh);
-  background: radial-gradient(900px 600px at 78% 30%, #1b1670 0%, rgba(27, 22, 112, 0) 70%), var(--bg);
 }
 
-/* Full-bleed WebGL background */
+/* Until the shared sky is running (or if it can't run), a dark backdrop stands in for it */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: radial-gradient(900px 600px at 78% 30%, #1b1670 0%, rgba(27, 22, 112, 0) 70%), var(--bg);
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+
+:root[data-sky] .hero::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before {
+    transition: none;
+  }
+}
+
+/* Full-bleed WebGL layer: the Earth and the lights around it */
 .space {
   position: absolute;
   inset: 0;
@@ -70,48 +91,31 @@
   padding: 0;
 }
 
+.nav a {
+  color: var(--nav);
+  transition: color 0.2s;
+}
+
+.nav a:hover,
+.nav .on {
+  color: var(--text);
+}
+
 .nav .on {
   box-shadow: inset 0 -3px 0 var(--cyan);
 }
 
-/* Buttons */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 26px;
-  border-radius: 999px;
-  border: 1px solid #4e78e8;
-  background: rgba(10, 15, 54, 0.55);
-  font-size: 14px;
-  font-weight: 600;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 22px rgba(110, 80, 255, 0.7);
-}
-
-.btn.primary {
-  border-color: #5fd0ff;
-  background: linear-gradient(90deg, var(--blue), var(--violet));
-  box-shadow: 0 0 20px rgba(70, 110, 255, 0.7);
-}
+/* Buttons: see components/ui/Button.module.css */
 
 /* Main row: copy beside the stage */
 
+/* The bottom padding keeps clear of the tech strip, which is pinned to the bottom of the hero */
 .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
   align-items: center;
   gap: 12px;
-  padding-block: 24px 90px;
+  padding-block: 24px 176px;
 }
 
 .copy {
@@ -125,8 +129,11 @@
 .hello {
   font-size: 15px;
   font-weight: 600;
-  color: var(--cyan);
   letter-spacing: 0.06em;
+  background: linear-gradient(90deg, #02edf5, #3fd0ee 45%, #a090e6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .title {
@@ -142,7 +149,7 @@
 }
 
 .g1 {
-  background: linear-gradient(90deg, #22c8ff, #a77bff);
+  background: linear-gradient(90deg, #64b3fa, #8e91fb 60%, #b167f9);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -150,7 +157,7 @@
 }
 
 .g2 {
-  background: linear-gradient(90deg, #8c7bff, var(--pink));
+  background: linear-gradient(90deg, #33d3fb, #8f99f9 40%, #b167f9 70%, #e040f8);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -160,12 +167,29 @@
 .roles {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 22px;
+  gap: 2px 0;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: 15px;
   font-weight: 500;
+}
+
+.roles li + li::before {
+  content: "•";
+  margin: 0 12px;
+  color: var(--muted);
+}
+
+/* Below this width the roles wrap, and a separator would start a line: use plain gaps instead */
+@media (max-width: 1199px) {
+  .roles {
+    gap: 2px 18px;
+  }
+
+  .roles li + li::before {
+    content: none;
+  }
 }
 
 .lead {
@@ -242,17 +266,6 @@
 
 .spark::after {
   rotate: 90deg;
-}
-
-.fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 56px;
-  background: linear-gradient(transparent, var(--bg));
-  pointer-events: none;
-  z-index: -1;
 }
 
 /* Shown only when 3D cannot start */

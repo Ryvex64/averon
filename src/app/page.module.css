@@ -1,0 +1,8 @@
+/* The sections below the hero. Their decorative layers (Saturn) join this stacking context's
+   background layer, under every section's text. The sky itself is the page's SkyCanvas. */
+.below {
+  position: relative;
+  isolation: isolate;
+  /* art that bleeds past the edges must neither make the page scroll sideways nor spill onto the hero */
+  overflow: clip;
+}

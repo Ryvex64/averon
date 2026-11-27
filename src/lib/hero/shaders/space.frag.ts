@@ -1,12 +1,15 @@
+import { EQUIRECT_GLSL } from '../../gl/glsl/equirect';
+import { NOISE_GLSL } from '../../gl/glsl/noise';
 import { EARTH_NETWORK_GLSL } from '../earth-network';
 
 /**
- * Fragment shader for the full-bleed space background.
+ * Fragment shader for the hero's foreground scene, drawn over the page's shared sky.
  *
  * Scene positions are measured in stage widths from the stage's top-left corner (the `stage`
  * uniform), so the planet, orbit trails and beacons stay lined up with the HTML sprites at any size.
- * Draws nebulae, four star layers, the Earth (satellite maps, weather, city lights and a sparse
- * network of routes) and neon orbits.
+ * Draws the Earth (satellite maps, weather, city lights and a sparse network of routes), its
+ * atmosphere, neon orbits and beacons, as a transparent (premultiplied) layer. The stars and nebulae
+ * behind it belong to the sky shader (lib/scene/shaders/sky.frag.ts).
  */
 export const SPACE_FRAGMENT = /* glsl */ `
 precision highp float;
@@ -20,33 +23,7 @@ uniform float time, side;
 const vec2 CENTRE = vec2(0.37, 1.007); // planet
 const float R = 0.635;
 
-float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float hash3(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
-float noise2(vec2 p){
-  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-float noise3(vec3 p){
-  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
-}
-float fbm2(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return s; }
-float fbm3(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise3(p); p = p * 2.07 + 3.1; a *= 0.5; } return s; }
-
-// A layer of twinkling stars on a pixel grid; the brightest get cross flares
-vec3 stars(vec2 px, float cellSize, float density, float size, float flare){
-  vec2 g = px / cellSize, id = floor(g);
-  float h = hash(id + cellSize);
-  if (h < 1.0 - density) return vec3(0.0);
-  vec2 at = vec2(hash(id + 1.3), hash(id + 7.9)) * 0.6 + 0.2;
-  vec2 d = (fract(g) - at) * cellSize;
-  float tw = 0.65 + 0.35 * sin(time * (0.7 + h * 2.5) + h * 90.0);
-  float i = exp(-dot(d, d) / (size * size));
-  i += flare * (exp(-abs(d.y) * 1.8 - abs(d.x) * 0.22) + exp(-abs(d.x) * 1.8 - abs(d.y) * 0.22) + exp(-length(d) * 0.28) * 0.5);
-  vec3 c = mix(vec3(0.55, 0.8, 1.0), vec3(0.88, 0.6, 1.0), step(0.55, hash(id + 4.2)));
-  return c * i * tw;
-}
+${NOISE_GLSL}
 
 // Tilted elliptical light trail with a travelling comet
 vec3 orbit(vec2 s, vec2 c, vec2 ab, float angle, vec3 tint, float speed){
@@ -84,13 +61,7 @@ const float EARTH_TILT = 0.22;
 const float EARTH_START = -0.66;     // longitude in view at the start, in radians (about 38 deg west)
 const vec3 SUN = vec3(-0.15, 0.85, 0.5);
 
-// Equirectangular map lookup with no seam at the date line. Where u wraps, mipmapping would pick
-// the blurriest level along a 1px line, so near the wrap read a copy shifted by half a turn instead.
-vec4 equirect(sampler2D map, vec2 uv){
-  vec4 a = texture2D(map, uv);
-  vec4 b = texture2D(map, vec2(fract(uv.x + 0.5) + 0.5, uv.y));
-  return mix(a, b, step(0.25, abs(uv.x - 0.5)));
-}
+${EQUIRECT_GLSL}
 
 // One route of the network: a fine great-circle line between two hubs, with a pulse of light that
 // travels along it now and then. n = the route's plane, a = start, t = heading at a, len = length.
@@ -175,31 +146,16 @@ vec3 planet(vec2 q){
 void main(){
   vec2 px = vec2(gl_FragCoord.x / scale, res.y - gl_FragCoord.y / scale);
   vec2 s = (px - stage.xy) / stage.z;
-  vec2 far = px + pointer * vec2(-14.0, -10.0);
 
-  // deep space: indigo base with blue and violet nebulae
-  vec3 col = vec3(0.004, 0.006, 0.042);
-  vec2 n = s * 2.2 + pointer * 0.05 + vec2(time * 0.004, 0.0);
-  float cloudA = fbm2(n + fbm2(n * 1.7) * 1.4);
-  float cloudB = fbm2(n * 1.4 + 7.3 + cloudA);
-  float spread = exp(-dot((s - vec2(0.55, 0.30)) * vec2(0.9, 1.35), (s - vec2(0.55, 0.30)) * vec2(0.9, 1.35)) * 1.7);
-  col += vec3(0.012, 0.07, 0.48) * smoothstep(0.38, 0.88, cloudA) * (0.14 + spread * 0.75);
-  col += vec3(0.26, 0.02, 0.55) * smoothstep(0.48, 0.90, cloudB) * (0.08 + spread * 0.65) * smoothstep(0.15, 0.85, s.x);
-  col += vec3(0.02, 0.045, 0.30) * spread * 0.22;
-  // a diagonal river of dust
-  float river = exp(-pow((s.y - 0.52 + (s.x - 0.5) * 0.62) / 0.085, 2.0));
-  col += mix(vec3(0.05, 0.28, 0.9), vec3(0.5, 0.12, 0.95), s.x) * river * pow(fbm2(s * 11.0), 2.0) * 1.15;
-
-  col += stars(far, 13.0, 0.17, 0.75, 0.0) * 0.75;
-  col += stars(far + 91.0, 31.0, 0.20, 1.15, 0.0);
-  col += stars(far + 17.0, 97.0, 0.16, 1.5, 0.45);
-  col += stars(far, 5.0, 0.07, 0.6, 0.0) * smoothstep(0.35, 0.8, cloudA) * 0.8;
+  // The sky (stars and nebulae) is shared by the whole page and drawn behind it by its own canvas
+  // (lib/scene/sky.ts). This layer adds the Earth and the lights around it, with transparency.
+  vec3 col = vec3(0.0);
 
   vec2 q = (s - CENTRE + pointer * 0.008) / R;
   float r = length(q);
   float edge = (r - 1.0) * R * stage.z; // pixels outside the horizon
   float disc = smoothstep(0.8, -0.8, edge);
-  if (disc > 0.0) col = mix(col, planet(q / max(r, 1.0)), disc);
+  if (disc > 0.0) col = planet(q / max(r, 1.0)) * disc;
 
   // horizon: white-hot line, electric blue band and a wide violet haze
   vec3 air = mix(vec3(0.04, 0.48, 1.0), vec3(0.62, 0.16, 1.0), smoothstep(-0.05, 0.75, q.x));
@@ -230,15 +186,24 @@ void main(){
   float shade = side > 0.5 ? smoothstep(stage.x - 190.0, stage.x + 90.0, px.x)
                            : smoothstep(stage.y - 90.0, stage.y + 40.0, px.y);
   float keep = side > 0.5 ? max(shade, smoothstep(stage.y + stage.z * 0.50, stage.y + stage.z * 0.66, px.y) * 0.45) : shade;
+  // (it dims this layer and, through its coverage below, the sky behind it)
+  float dim = 1.0 - mix(side > 0.5 ? 0.55 : 0.70, 1.0, keep);
+  col *= 1.0 - dim;
   col += vec3(0.010, 0.016, 0.085) * (1.0 - keep);
-  col *= mix(side > 0.5 ? 0.55 : 0.70, 1.0, keep);
 
   // filmic roll-off keeps highlights coloured instead of clipping to white
   col = 1.0 - exp(-col * 1.5);
   col = mix(vec3(dot(col, vec3(0.25, 0.60, 0.15))), col, 1.18);
   col = max(col, 0.0);
   col = mix(col, col * col * (3.0 - 2.0 * col), 0.25); // gentle contrast
-  col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
-  gl_FragColor = vec4(col, 1.0);
+
+  // Premultiplied output. Coverage: all of the sky under the planet, part of it behind the headline;
+  // glows let the sky through. Over the hero's last 140px everything fades out, so the planet sinks
+  // into the sky (which keeps the space where the planet is dark, see the sky shader).
+  float cover = 1.0 - (1.0 - disc) * (1.0 - dim);
+  float fade = smoothstep(res.y, res.y - 140.0, px.y);
+  float alpha = max(cover, max(col.r, max(col.g, col.b))) * fade;
+  col = col * fade + (hash(gl_FragCoord.xy) - 0.5) / 255.0 * alpha;
+  gl_FragColor = vec4(clamp(col, 0.0, alpha), alpha);
 }
 `;

@@ -1,0 +1,72 @@
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.eyebrow svg {
+  width: 22px;
+  height: 8px;
+  flex: none;
+}
+
+/* the words carry a cyan to lavender gradient; the comet keeps its own colours */
+.eyebrowText {
+  background: linear-gradient(90deg, var(--cyan), #a090e6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.title > span {
+  display: block;
+  width: fit-content;
+}
+
+.accent {
+  background: var(--accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.body {
+  margin: 0;
+  max-width: 36ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.wide .body {
+  max-width: 52ch;
+}
+
+.cta {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .title {
+    font-size: 30px;
+  }
+}

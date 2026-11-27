@@ -1,3 +1,5 @@
+import { buttonClass, ButtonLink } from '@/components/ui/Button';
+import { ArrowRightIcon, DownloadIcon } from '@/components/ui/icons';
 import { SoonButton } from './ComingSoon';
 import styles from './hero.module.css';
 
@@ -22,10 +24,12 @@ export default function HeroCopy() {
         cross-platform mobile experiences.
       </p>
       <div className={styles.row}>
-        <SoonButton what="Projects section" className={`${styles.btn} ${styles.primary}`}>
-          Explore My Work →
-        </SoonButton>
-        <SoonButton what="Resume link" className={styles.btn}>
+        <ButtonLink href="#projects" variant="primary">
+          Explore My Work
+          <ArrowRightIcon />
+        </ButtonLink>
+        <SoonButton what="The resume download" className={buttonClass()}>
+          <DownloadIcon />
           Download Resume
         </SoonButton>
       </div>

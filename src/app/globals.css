@@ -12,10 +12,21 @@
   --line: #2c3c8c;
   --text: #ffffff;
   --muted: #c3cbf0;
-  --cyan: #2fd3ff;
+  --muted-2: #8e90ab; /* small print: categories, dates, descriptions */
+  --nav: #d0d4e0;
+  --cyan: #0fd9ee;
   --blue: #0a5be8;
   --violet: #8a1fe0;
   --pink: #d64bff;
+  /* The one accent gradient: cyan through periwinkle and violet to magenta */
+  --accent: linear-gradient(90deg, #33d3fb, #64b3fa 25%, #8f99f9 50%, #b167f9 75%, #e040f8);
+  --btn: linear-gradient(90deg, #5a55fc, #9802f6);
+  /* Glass panels: a translucent fill (no blur) with an edge lit from above */
+  --glass: rgba(0, 15, 54, 0.72);
+  --glass-violet: rgba(17, 9, 68, 0.72);
+  --edge-top: #2559af;
+  --edge-bottom: #153368;
+  --radius: 16px;
   /* --font-inter is set on <html> by next/font (see app/layout.tsx) */
   --font: var(--font-inter, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -24,10 +35,36 @@ html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
 }
 
+/* In-page links glide to their section, unless the visitor prefers less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Keep a little air above a section's heading when a link scrolls to it */
+section[id] {
+  scroll-margin-top: 24px;
+}
+
+/*
+ * The page's still starfield: two tiles rendered from the hero's own star shader (see
+ * src/lib/gl/glsl/stars.ts), screened onto the base colour. The bright tile has a different size, so
+ * the two patterns don't repeat together. It's what shows before the live, twinkling sky
+ * (SkyCanvas) has started, and instead of it where WebGL isn't available. The hero draws its own
+ * sky over the top of both.
+ */
 body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    image-set(url("../assets/stars/stars-bright.webp") 1x, url("../assets/stars/stars-bright@2x.webp") 2x),
+    image-set(url("../assets/stars/stars-faint.webp") 1x, url("../assets/stars/stars-faint@2x.webp") 2x);
+  background-size:
+    1440px 1248px,
+    1024px 1024px;
+  background-blend-mode: screen;
   color: var(--text);
   font-family: var(--font);
   font-size: 14px;

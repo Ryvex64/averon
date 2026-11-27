@@ -2,14 +2,34 @@ import { ComingSoonProvider } from '@/components/hero/ComingSoon';
 import Header from '@/components/hero/Header';
 import HeroCopy from '@/components/hero/HeroCopy';
 import HeroScene from '@/components/hero/HeroScene';
+import TechStrip from '@/components/hero/TechStrip';
+import About from '@/components/sections/About';
+import Experience from '@/components/sections/Experience';
+import Footer from '@/components/sections/Footer';
+import HorizonCanvas from '@/components/sections/HorizonCanvas';
+import Projects from '@/components/sections/Projects';
+import Skills from '@/components/sections/Skills';
+import SkyCanvas from '@/components/sections/SkyCanvas';
+import Testimonials from '@/components/sections/Testimonials';
+import styles from './page.module.css';
 
 export default function Home() {
   return (
-    <main>
-      <ComingSoonProvider>
-        {/* Header and copy are Server Components passed into the client-side scene */}
-        <HeroScene header={<Header />} copy={<HeroCopy />} />
-      </ComingSoonProvider>
-    </main>
+    <ComingSoonProvider>
+      {/* the page's one sky, behind the hero and every section */}
+      <SkyCanvas />
+      <main>
+        {/* Header, copy and strip are Server Components passed into the client-side scene */}
+        <HeroScene header={<Header />} copy={<HeroCopy />} strip={<TechStrip />} />
+        <div className={styles.below}>
+          <About />
+          <Projects />
+          <Skills />
+          <Experience />
+          <Testimonials />
+        </div>
+      </main>
+      <Footer horizon={<HorizonCanvas />} />
+    </ComingSoonProvider>
   );
 }

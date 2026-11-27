@@ -1,0 +1,28 @@
+/* The planet's horizon, behind the contact panel and the footer. The canvas starts 280px above the
+   footer so the planet's top (320px down the canvas, see HORIZON_APEX) lands 40px above the footer's
+   top edge, which is 40px above the contact panel (the footer's 80px top padding). */
+.horizon {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: -280px;
+  width: 100%;
+  height: calc(100% + 280px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.horizon[data-ready] {
+  opacity: 1;
+}
+
+.horizon[data-failed] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .horizon {
+    transition: none;
+  }
+}

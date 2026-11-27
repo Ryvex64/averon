@@ -11,13 +11,15 @@ interface HeroSceneProps {
   header: ReactNode;
   /** Headline, intro and calls to action, shown beside the stage (above it on phones). */
   copy: ReactNode;
+  /** Shown across the bottom of the hero, over the Earth. */
+  strip: ReactNode;
 }
 
 /**
  * The hero section and its animated space stage. Everything that moves is driven by
  * `startHeroEngine`; this component renders the markup and hands the engine its elements.
  */
-export default function HeroScene({ header, copy }: HeroSceneProps) {
+export default function HeroScene({ header, copy, strip }: HeroSceneProps) {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const spaceRef = useRef<HTMLCanvasElement>(null);
@@ -41,7 +43,6 @@ export default function HeroScene({ header, copy }: HeroSceneProps) {
   return (
     <section className={styles.hero} id="hero" ref={heroRef}>
       <canvas className={styles.space} ref={spaceRef} aria-hidden="true" />
-      <div className={styles.fade} />
       {header}
       <div className={`${styles.wrap} ${styles.main}`}>
         {copy}
@@ -87,6 +88,7 @@ export default function HeroScene({ header, copy }: HeroSceneProps) {
           <div className={styles.spark} ref={sparkRef} />
         </div>
       </div>
+      {strip}
     </section>
   );
 }

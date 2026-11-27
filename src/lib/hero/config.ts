@@ -1,3 +1,9 @@
+/**
+ * The Earth's centre and radius, in stage widths from the stage's top-left corner. The hero shader
+ * (shaders/space.frag.ts: CENTRE and R) has the same numbers written in: keep them equal.
+ */
+export const PLANET = { x: 0.37, y: 1.007, radius: 0.635 } as const;
+
 /** How a floating sprite wanders around its resting place. */
 export interface DriftSpec {
   /** Distance travelled, as a share of the stage width. */

@@ -1,0 +1,47 @@
+/* A page section: positioned (so decorative layers can sit behind its content) but not a stacking
+   context, so those layers join the page's background layer under every section's text. */
+.section {
+  position: relative;
+  padding-block: 64px;
+}
+
+/* Same content box as the hero's .wrap, so every section lines up with the header */
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Intro on the left, content on the right */
+.split {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+}
+
+/* Content on the left, intro on the right */
+.mirror {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
+  align-items: center;
+  gap: 56px;
+}
+
+@media (max-width: 900px) {
+  .section {
+    padding-block: 48px;
+  }
+
+  .split,
+  .mirror {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  /* stacked: the intro always comes first */
+  .mirror > :last-child {
+    order: -1;
+  }
+}

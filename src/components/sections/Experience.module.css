@@ -1,0 +1,85 @@
+.timeline {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px 48px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 22px;
+}
+
+/* The line between nodes: one segment per gap, running from this node to the next */
+.item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 2px;
+  height: calc(100% + 22px);
+  background: linear-gradient(180deg, #3793e5, #5a64d8);
+}
+
+.item:nth-child(2)::before {
+  background: linear-gradient(180deg, #5a64d8, #7c38cb);
+}
+
+/* a ring with a bright centre, joined to its icon by a short line */
+.node {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #6fa0ff;
+  background: radial-gradient(circle, #d4e4ff 0 2.5px, #0f1c5a 3.5px);
+}
+
+.node::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 1px);
+  top: 50%;
+  width: 21px;
+  height: 1px;
+  background: rgba(120, 140, 255, 0.55);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(80, 120, 220, 0.4);
+  background: linear-gradient(180deg, rgba(8, 26, 80, 0.75), rgba(2, 10, 44, 0.85));
+}
+
+.icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.years {
+  margin: 0;
+  color: #acacc3;
+  font-size: 13px;
+}
+
+.role {
+  margin: 2px 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.summary {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 13px;
+}

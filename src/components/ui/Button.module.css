@@ -1,0 +1,87 @@
+/* Pill buttons. The only place their styles live: use buttonClass() / ButtonLink from Button.tsx. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 1px solid #2a3a8f;
+  background: rgba(4, 6, 34, 0.72);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s,
+    filter 0.2s;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: #5a73e0;
+  box-shadow: 0 8px 18px -10px rgba(120, 90, 255, 0.9);
+}
+
+/* Filled: indigo to violet, with a fine bright rim and a tight shadow (no bloom) */
+.primary {
+  border-color: rgba(176, 182, 255, 0.55);
+  background: var(--btn);
+  box-shadow:
+    0 0 12px rgba(110, 85, 252, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.primary:hover {
+  border-color: rgba(214, 218, 255, 0.85);
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 14px rgba(130, 95, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Outlined: a hairline that runs from blue to violet around a dark pill */
+.outline {
+  border-color: transparent;
+  background:
+    linear-gradient(#050824, #050824) padding-box,
+    linear-gradient(90deg, #3c8fe0, #7a3fd8) border-box;
+}
+
+.outline:hover {
+  border-color: transparent;
+  background:
+    linear-gradient(#070b30, #070b30) padding-box,
+    linear-gradient(90deg, #5fc4f5, #a35bf0) border-box;
+}
+
+/* Smaller, for the call to action under each section intro */
+.sm {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover {
+    transform: none;
+    transition: none;
+  }
+}

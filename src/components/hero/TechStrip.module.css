@@ -1,0 +1,99 @@
+/* Glass strip across the bottom of the hero. The Earth shows through it, dimmed rather than blurred
+   (the hero canvas repaints every frame, so a backdrop blur would be recomputed every frame). */
+
+.strip {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 0;
+  box-sizing: border-box;
+  width: min(1056px, calc(100% - 32px));
+  padding: 16px 32px 20px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(0, 18, 64, 0.6), rgba(0, 10, 44, 0.8));
+  box-shadow:
+    inset 0 1px 0 rgba(140, 175, 255, 0.14),
+    0 18px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* a 1px edge, lit from above */
+.strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--edge-top), var(--edge-bottom) 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.label {
+  margin: 0 0 12px;
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.items {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.items svg {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+/* Narrow screens: part of the flow under the stacked hero, three logos to a row */
+@media (max-width: 900px) {
+  .strip {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    translate: none;
+    margin: 0 auto 40px;
+    padding: 16px 20px 18px;
+  }
+
+  .items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .items li {
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .items svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 420px) {
+  .items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
