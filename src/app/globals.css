@@ -1,0 +1,53 @@
+/* Page-wide tokens and base styles. Component styles live next to their components (CSS Modules). */
+
+:root {
+  color-scheme: dark;
+  box-sizing: border-box;
+  /* The viewport uses viewport-fit=cover, so keep clear of notches and home indicators */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  --bg: #05071c;
+  --panel: #0a0f36;
+  --line: #2c3c8c;
+  --text: #ffffff;
+  --muted: #c3cbf0;
+  --cyan: #2fd3ff;
+  --blue: #0a5be8;
+  --violet: #8a1fe0;
+  --pink: #d64bff;
+  /* --font-inter is set on <html> by next/font (see app/layout.tsx) */
+  --font: var(--font-inter, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+img {
+  max-width: 100%;
+}
+
+a,
+button {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}

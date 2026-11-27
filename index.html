@@ -1,0 +1,762 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Averon Dev Hero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: copy on the left, a 3D space stage on the right; stacked on phones. One dark look. */
+:root{
+  color-scheme:dark;
+  --bg:#05071c; --panel:#0a0f36; --line:#2c3c8c; --text:#ffffff; --muted:#c3cbf0;
+  --cyan:#2fd3ff; --blue:#0a5be8; --violet:#8a1fe0; --pink:#d64bff;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:max(760px,100vh);
+  background:radial-gradient(900px 600px at 78% 30%,#1b1670 0%,rgba(27,22,112,0) 70%),var(--bg)}
+#space{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.no3d #space{display:none}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:18px}
+.brand{font-size:22px;font-weight:700;letter-spacing:.05em;line-height:1.05}
+.brand span{display:block;color:#7fb4ff;font-weight:500}
+nav{display:flex;flex-wrap:wrap;gap:0 26px;font-size:14px;font-weight:500}
+nav a,nav button{display:flex;align-items:center;min-height:44px;background:none;border:0;padding:0}
+nav .on{box-shadow:inset 0 -3px 0 var(--cyan)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 26px;border-radius:999px;border:1px solid #4e78e8;background:rgba(10,15,54,.55);font-size:14px;font-weight:600;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(110,80,255,.7)}
+.btn.primary{border-color:#5fd0ff;background:linear-gradient(90deg,var(--blue),var(--violet));box-shadow:0 0 20px rgba(70,110,255,.7)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;gap:12px;padding-block:24px 90px}
+.copy{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0}
+.hello{font-size:15px;font-weight:600;color:var(--cyan);letter-spacing:.06em}
+h1{margin:0;font-size:clamp(34px,4.2vw,54px);font-weight:800;line-height:1.1;letter-spacing:-.025em}
+h1 span{display:block}
+.g1{background:linear-gradient(90deg,#22c8ff,#a77bff);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline!important}
+.g2{background:linear-gradient(90deg,#8c7bff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.roles{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0;padding:0;list-style:none;font-size:15px;font-weight:500}
+.lead{margin:0;max-width:420px;color:var(--muted);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.stage{position:relative;width:100%;aspect-ratio:1426/900;min-width:0}
+.astro{position:absolute;left:31.56%;top:8.7%;width:62.4%;height:auto;pointer-events:none;will-change:transform;filter:brightness(1.14) saturate(1.12) drop-shadow(-3px -2px 7px rgba(60,160,255,.55)) drop-shadow(5px 4px 16px rgba(190,60,255,.6))}
+.float{position:absolute;height:auto;pointer-events:none;will-change:transform;filter:brightness(1.28) saturate(1.2) drop-shadow(0 0 9px rgba(130,80,255,.8))}
+.float.edge{-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 97%);mask-image:linear-gradient(90deg,#000 58%,transparent 97%)}
+.spark{position:absolute;left:32.9%;top:28%;width:9%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,#fff 0 6%,rgba(214,75,255,.8) 16%,rgba(90,80,255,.25) 40%,transparent 70%)}
+.spark::before,.spark::after{content:"";position:absolute;left:-30%;right:-30%;top:calc(50% - 1px);height:2px;background:linear-gradient(90deg,transparent,#e9d5ff 50%,transparent)}
+.spark::after{rotate:90deg}
+.fade{position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:-1}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:13px;width:max-content;max-width:calc(100% - 32px);z-index:5}
+/* Shown only when 3D cannot start */
+.fallback,.cube{display:none}
+.no3d .fallback{display:block;position:absolute;pointer-events:none}
+.no3d .planet{left:2%;top:62%;width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 18%,#2347b8,#0a1245 45%,#05071c 70%);box-shadow:0 -4px 40px #3d7bff,inset 0 3px 18px #8fd0ff}
+/* Holographic AI cube, drawn by its own shader */
+.holo{position:absolute;left:22%;top:22%;width:44%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.nocube .holo{display:none}
+.nocube .cube{display:grid;position:absolute;left:15%;top:8%;width:20%;aspect-ratio:1;place-items:center;border:3px solid #9be2ff;border-radius:12px;rotate:-10deg;
+  background:linear-gradient(135deg,rgba(35,110,255,.55),rgba(130,40,230,.45));font-size:clamp(28px,4.5vw,60px);font-weight:800;text-shadow:0 0 18px #7fd0ff;
+  box-shadow:0 0 18px #4fb4ff,0 0 55px #5a35ff,inset 0 0 40px #3c6bff}
+@media (max-width:900px){
+  .main{grid-template-columns:minmax(0,1fr);padding-block:8px 80px}
+  .stage{max-width:680px;margin:0 auto}
+}
+</style>
+
+<section class="hero" id="hero">
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div class="fade"></div>
+  <header class="wrap">
+    <div class="brand">AVERON<span>DEV</span></div>
+    <nav aria-label="Sections">
+      <button class="on" aria-current="page">Home</button>
+      <button data-soon="Projects section">Projects</button>
+      <button data-soon="Skills section">Skills</button>
+      <button data-soon="Experience section">Experience</button>
+      <button data-soon="About section">About</button>
+      <button data-soon="Contact section">Contact</button>
+    </nav>
+    <button class="btn primary" data-soon="Contact section">Let's Connect →</button>
+  </header>
+
+  <div class="wrap main">
+    <div class="copy">
+      <div class="hello">HELLO, I'M AVERON</div>
+      <h1><span>Building <span class="g1">Intelligent</span></span><span>Solutions for a</span><span class="g2">Smarter Tomorrow.</span></h1>
+      <ul class="roles"><li>AI Engineer</li><li>Full-Stack Developer</li><li>Mobile App Developer</li></ul>
+      <p class="lead">I transform ambitious ideas into intelligent digital products through AI, modern web technologies, and cross-platform mobile experiences.</p>
+      <div class="row">
+        <button class="btn primary" data-soon="Projects section">Explore My Work →</button>
+        <button class="btn" data-soon="Resume link">Download Resume</button>
+      </div>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="An astronaut touching a glowing AI cube above a rotating Earth">
+      <div class="fallback planet"></div>
+      <div class="cube" aria-hidden="true">AI</div>
+      <img class="float edge" src="station.webp" alt="" data-depth="0.35" data-turn="0.25" style="left:80.4%;top:2.9%;width:19.6%">
+      <img class="float" src="rock1.webp" alt="" data-depth="0.9" data-turn="1.6" style="left:1%;top:11.3%;width:6.2%">
+      <img class="float" src="rock2.webp" alt="" data-depth="1.4" data-turn="1.2" style="left:.2%;top:54.9%;width:8.3%">
+      <img class="float" src="rock3.webp" alt="" data-depth="1.1" data-turn="1.8" style="left:56.2%;top:67.6%;width:8.8%">
+      <img class="float" src="rock1.webp" alt="" data-depth="0.7" data-turn="2.2" style="left:93.5%;top:46.5%;width:4.2%">
+      <canvas class="holo" id="holo" aria-hidden="true"></canvas>
+      <img class="astro" id="astro" src="astronaut.webp" width="890" height="672" alt="">
+      <div class="spark" id="spark"></div>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="holo-frag" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 res;
+uniform float time, burst;
+uniform mat3 rot, innerRot;
+uniform sampler2D label;
+
+const float CAM = 6.0;   // camera distance
+const float VIEW = 1.35; // half width of the view at the cube centre
+const vec3 CYAN = vec3(0.05, 0.52, 1.0);
+const vec3 BLUE = vec3(0.01, 0.11, 1.0);
+const vec3 VIOLET = vec3(0.55, 0.06, 1.0);
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+// Distance between the view ray and a segment, plus position along both
+vec3 raySeg(vec3 o, vec3 d, vec3 a, vec3 b){
+  vec3 u = b - a, w = o - a;
+  float du = dot(d, u);
+  float s = clamp((dot(u, w) - du * dot(d, w)) / max(dot(u, u) - du * du, 0.0001), 0.0, 1.0);
+  vec3 q = a + s * u - o;
+  float t = dot(q, d);
+  return vec3(length(q - t * d), t, s);
+}
+
+// A neon tube: white-hot core, saturated halo, wide soft bloom
+vec3 neon(vec3 o, vec3 d, vec3 a, vec3 b, float tIn, float id){
+  vec3 r = raySeg(o, d, a, b);
+  vec3 wp = rot * mix(a, b, r.z);
+  vec3 tint = mix(CYAN, VIOLET, smoothstep(-0.35, 0.65, wp.x * 0.8 - wp.y * 0.7));
+  float front = (tIn < 0.0 || r.y < tIn + 0.04) ? 1.0 : 0.42;
+  float flow = 1.0 + 1.3 * pow(0.5 + 0.5 * sin(r.z * 5.0 - time * 2.2 + id * 1.7), 10.0);
+  float core = exp(-pow(r.x / 0.0085, 2.0));
+  float halo = exp(-r.x / 0.029);
+  float bloom = exp(-r.x * 8.5);
+  return (vec3(0.65, 0.85, 1.0) * core * 1.35 * flow + tint * halo * 0.92 * flow + mix(tint, BLUE, 0.45) * bloom * 0.10) * front;
+}
+
+// One glass face: tinted body, bevelled rim, second inner frame, circuitry, reflections
+vec3 face(vec3 p, vec3 n, vec3 d){
+  vec2 f = abs(n.x) > 0.5 ? p.zy : (abs(n.y) > 0.5 ? p.xz : p.xy);
+  float q = max(abs(f.x), abs(f.y)) * 2.0;
+  vec3 wp = rot * p;
+  vec3 tint = mix(BLUE, VIOLET, smoothstep(-0.5, 0.7, wp.x - wp.y));
+  vec3 c = tint * (0.12 + 0.6 * pow(q, 7.0));
+  c += CYAN * exp(-abs(q - 0.80) / 0.012) * 0.28;
+  vec2 g = f * 7.0 + n.xy * 3.0 + n.z;
+  vec2 cell = floor(g), l = abs(fract(g) - 0.5);
+  float h = hash(cell);
+  float trace = (h > 0.62 ? exp(-l.y / 0.035) : 0.0) + (h < 0.3 ? exp(-l.x / 0.035) : 0.0);
+  trace += step(0.86, h) * exp(-length(fract(g) - 0.5) / 0.07) * 2.0;
+  c += CYAN * trace * 0.10 * (0.6 + 0.4 * sin(time * 1.5 + h * 30.0));
+  vec2 sg = f * 11.0 + n.zx * 5.0;
+  float sh = hash(floor(sg) + 17.0);
+  vec2 sk = fract(sg) - 0.5;
+  float glint = step(0.85, sh) * (exp(-length(sk) / 0.05) + exp(-abs(sk.x) * 40.0 - abs(sk.y) * 6.0) * 0.5);
+  c += vec3(0.65, 0.85, 1.0) * glint * (0.7 + 0.7 * sin(time * 2.0 + sh * 80.0));
+  float sweep = f.x * 0.7 + f.y - sin(time * 0.45 + n.x * 2.0) * 0.55;
+  c += vec3(0.45, 0.65, 1.0) * (exp(-sweep * sweep / 0.004) * 0.22 + exp(-pow(sweep - 0.22, 2.0) / 0.0006) * 0.14);
+  c += mix(CYAN, VIOLET, 0.65) * pow(1.0 - abs(dot(n, d)), 2.0) * 0.32;
+  return c * (0.88 + 0.12 * sin(wp.y * 130.0 - time * 4.0));
+}
+
+// Screen position of a world point
+vec2 project(vec3 w){ return w.xy * CAM / (CAM - w.z) / VIEW; }
+
+vec3 flare(vec2 uv, vec3 v){
+  vec3 w = rot * v;
+  vec2 k = uv - project(w);
+  float glow = exp(-length(k) * 42.0) * 0.7;
+  float star = exp(-abs(k.y) * 230.0 - abs(k.x) * 17.0) + exp(-abs(k.x) * 230.0 - abs(k.y) * 17.0);
+  float tw = 0.65 + 0.35 * sin(time * 2.0 + dot(v, vec3(9.0, 17.0, 29.0)));
+  return vec3(0.65, 0.85, 1.0) * (glow + star * 0.85) * tw * (w.z > 0.0 ? 1.0 : 0.35);
+}
+
+// Tilted ring of energy with a travelling comet
+vec3 trail(vec3 ro, vec3 rd, vec3 n, float radius, float speed, vec3 tint, float tIn){
+  n = normalize(n);
+  float t = -dot(ro, n) / dot(rd, n);
+  vec3 p = ro + t * rd;
+  float e = abs(length(p) - radius);
+  vec3 a = normalize(cross(n, vec3(0.0, 0.0, 1.0))), b = cross(n, a);
+  float ph = fract(atan(dot(p, b), dot(p, a)) / 6.28318 - time * speed);
+  float tail = pow(ph, 5.0) * smoothstep(1.0, 0.9, ph); // soft comet head, no seam
+  float i = (exp(-e / 0.006) + exp(-e / 0.045) * 0.22) * (0.16 + tail * 1.5);
+  return tint * i * ((tIn > 0.0 && t > tIn) ? 0.2 : 1.0);
+}
+
+void main(){
+  vec2 uv = gl_FragCoord.xy / res * 2.0 - 1.0;
+  vec3 ro = vec3(0.0, 0.0, CAM);
+  vec3 rd = normalize(vec3(uv * VIEW, -CAM));
+  vec3 o = ro * rot, d = rd * rot; // into cube space
+
+  vec3 inv = 1.0 / d;
+  vec3 t0 = (-0.5 - o) * inv, t1 = (0.5 - o) * inv;
+  vec3 lo = min(t0, t1), hi = max(t0, t1);
+  float tIn = max(max(lo.x, lo.y), lo.z), tOut = min(min(hi.x, hi.y), hi.z);
+  bool hit = tOut > tIn;
+  if (!hit) tIn = -1.0;
+
+  vec3 col = vec3(0.0);
+
+  // volumetric core
+  float dc = length(o - dot(o, d) * d);
+  col += mix(BLUE, VIOLET, 0.25 + 0.2 * sin(time)) * exp(-dc * dc * 6.0) * (0.42 + burst * 0.8);
+  col += BLUE * exp(-dc * dc * 1.6) * 0.10;
+
+  if (hit) {
+    vec3 pf = o + d * tIn, pb = o + d * tOut;
+    vec3 nf = step(vec3(0.4999), abs(pf)) * sign(pf);
+    vec3 nb = step(vec3(0.4999), abs(pb)) * sign(pb);
+    col += face(pb, nb, d) * 0.75 + face(pf, nf, d);
+  }
+
+  // nested inner frame, joined to the outer corners
+  vec3 io = o * innerRot, id = d * innerRot;
+  const float K = 0.33;
+  for (int i = 0; i < 4; i++) {
+    float a = (i == 0 || i == 2) ? -K : K, b = i < 2 ? -K : K;
+    float x = raySeg(io, id, vec3(-K, a, b), vec3(K, a, b)).x;
+    float y = raySeg(io, id, vec3(a, -K, b), vec3(a, K, b)).x;
+    float z = raySeg(io, id, vec3(a, b, -K), vec3(a, b, K)).x;
+    float line = exp(-x / 0.0065) + exp(-y / 0.0065) + exp(-z / 0.0065);
+    float soft = exp(-x / 0.035) + exp(-y / 0.035) + exp(-z / 0.035);
+    col += vec3(0.35, 0.7, 1.0) * line * 0.34 + mix(BLUE, VIOLET, 0.3) * soft * 0.11;
+  }
+  for (int i = 0; i < 8; i++) {
+    vec3 c = vec3(mod(float(i), 2.0) < 0.5 ? -1.0 : 1.0, mod(floor(float(i) / 2.0), 2.0) < 0.5 ? -1.0 : 1.0, i < 4 ? -1.0 : 1.0);
+    float k = raySeg(o, d, c * 0.5, innerRot * (c * K)).x;
+    col += mix(CYAN, VIOLET, 0.2) * exp(-k / 0.006) * 0.3;
+  }
+
+  // outer neon edges
+  for (int i = 0; i < 4; i++) {
+    float a = (i == 0 || i == 2) ? -0.5 : 0.5, b = i < 2 ? -0.5 : 0.5;
+    float k = float(i) * 3.0;
+    col += neon(o, d, vec3(-0.5, a, b), vec3(0.5, a, b), tIn, k);
+    col += neon(o, d, vec3(a, -0.5, b), vec3(a, 0.5, b), tIn, k + 1.0);
+    col += neon(o, d, vec3(a, b, -0.5), vec3(a, b, 0.5), tIn, k + 2.0);
+  }
+  for (int i = 0; i < 8; i++) {
+    float x = mod(float(i), 2.0) < 0.5 ? -0.5 : 0.5;
+    float y = mod(floor(float(i) / 2.0), 2.0) < 0.5 ? -0.5 : 0.5;
+    float z = i < 4 ? -0.5 : 0.5;
+    col += flare(uv, vec3(x, y, z));
+  }
+
+  col += trail(ro, rd, vec3(0.18, 0.95, 0.30), 1.03, 0.16, CYAN, tIn);
+  col += trail(ro, rd, vec3(-0.42, 0.86, 0.24), 1.17, -0.11, VIOLET, tIn);
+
+  // light particles
+  for (int i = 0; i < 34; i++) {
+    float n = float(i);
+    float h = hash(vec2(n, 3.1)), h2 = hash(vec2(n, 7.7));
+    float a = n * 2.39996 + time * (0.08 + h * 0.22);
+    float r = 0.7 + h2 * 0.55;
+    vec3 w = vec3(cos(a) * r, (fract(h * 7.3 + time * 0.025 * (0.4 + h2)) - 0.5) * 2.1, sin(a) * r);
+    float k = length(uv - project(w));
+    float size = 0.005 + pow(h2, 3.0) * 0.011;
+    float tw = 0.5 + 0.5 * sin(time * (1.0 + h * 3.0) + n);
+    col += mix(CYAN, VIOLET, step(0.55, h)) * (exp(-k * k / (size * size)) + exp(-k * 55.0) * 0.25) * tw;
+  }
+
+  // extruded "AI", stacked from back to front
+  float textGlow = 0.0;
+  for (int i = 7; i >= 0; i--) {
+    float z = 0.27 - float(i) * 0.022; // set inside the glass, near the centre
+    float t = (z - o.z) / d.z;
+    vec3 p = o + d * t;
+    if (d.z < 0.0 && abs(p.x) < 0.5 && abs(p.y) < 0.5) {
+      vec4 s = texture2D(label, p.xy + 0.5);
+      vec3 ink = i == 0 ? mix(vec3(1.0), vec3(0.78, 0.9, 1.0), smoothstep(0.15, -0.2, p.y))
+                        : mix(CYAN, BLUE, float(i) / 7.0) * (0.95 - float(i) * 0.07);
+      col = mix(col, ink * (i == 0 ? 3.2 : 1.1), s.r);
+      if (i == 0) textGlow = s.g;
+    }
+  }
+  col += CYAN * textGlow * 0.9;
+
+  col *= 1.0 - smoothstep(0.72, 0.99, length(uv));
+  col = 1.0 - exp(-col * 1.25);
+  float alpha = max(max(col.r, col.g), col.b);
+  if (hit) alpha = max(alpha, 0.5);
+  gl_FragColor = vec4(col, alpha);
+}
+</script>
+<script>
+(() => {
+  const hero = document.getElementById('hero');
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('holo');
+  const gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+  const fail = why => { console.warn('AI cube:', why); stage.classList.add('nocube'); };
+  if (!gl) return fail('WebGL is not available');
+
+  const prog = gl.createProgram();
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }'],
+    [gl.FRAGMENT_SHADER, document.getElementById('holo-frag').textContent]
+  ]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return fail(gl.getShaderInfoLog(s));
+    gl.attachShader(prog, s);
+  }
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  ['res', 'time', 'burst', 'rot', 'innerRot', 'label'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+
+  // "AI" texture: red = crisp letters, green = soft glow around them
+  const tc = document.createElement('canvas'); tc.width = tc.height = 512;
+  const g = tc.getContext('2d');
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
+    .forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  gl.uniform1i(U.label, 0);
+  function paintLabel() {
+    g.globalCompositeOperation = 'source-over';
+    g.shadowColor = 'transparent'; g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
+    g.font = '800 295px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.globalCompositeOperation = 'lighter';
+    // draw the text off-canvas so only its blurred shadow lands in view
+    g.shadowColor = '#00ff00'; g.shadowOffsetX = 1024; g.fillStyle = '#000';
+    for (const blur of [26, 60]) { g.shadowBlur = blur; g.fillStyle = '#0f0'; g.fillText('AI', 256 - 1024, 270); }
+    g.shadowColor = 'transparent'; g.shadowOffsetX = 0; g.shadowBlur = 0;
+    g.fillStyle = '#f00'; g.fillText('AI', 256, 270);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
+  }
+
+  const mul = (a, b) => { // column-major 3x3
+    const r = new Array(9);
+    for (let c = 0; c < 3; c++) for (let w = 0; w < 3; w++) r[c * 3 + w] = a[w] * b[c * 3] + a[3 + w] * b[c * 3 + 1] + a[6 + w] * b[c * 3 + 2];
+    return r;
+  };
+  const rx = a => [1, 0, 0, 0, Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a)];
+  const ry = a => [Math.cos(a), 0, -Math.sin(a), 0, 1, 0, Math.sin(a), 0, Math.cos(a)];
+  const rz = a => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1];
+
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    pointer.tx = (e.clientX - r.left) / r.width - 0.5;
+    pointer.ty = (e.clientY - r.top) / r.height - 0.5;
+  });
+  hero.addEventListener('pointerleave', () => { pointer.tx = pointer.ty = 0; });
+  let burst = 0, t = 2, last = null, running = false, visible = true;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = calm.matches;
+  stage.addEventListener('pointerdown', () => { burst = 1; });
+
+  function draw() {
+    const rot = mul(rz(0.15), mul(rx(-0.34 + Math.sin(t * 0.5) * 0.06 + pointer.y * 0.25),
+      ry(-0.46 + Math.sin(t * 0.35) * 0.13 + pointer.x * 0.4)));
+    gl.uniformMatrix3fv(U.rot, false, rot);
+    gl.uniformMatrix3fv(U.innerRot, false, mul(ry(Math.sin(t * 0.6) * 0.07 + burst * 1.2), rx(Math.sin(t * 0.47) * 0.05)));
+    gl.uniform1f(U.time, t);
+    gl.uniform1f(U.burst, burst);
+    cv.style.transform = `translateY(${Math.sin(t * 0.9) * stage.clientWidth * -0.008}px) scale(${1 + burst * 0.05})`;
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function resize() {
+    const size = Math.max(1, Math.min(900, Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 1.6))));
+    cv.width = cv.height = size;
+    gl.viewport(0, 0, size, size);
+    gl.uniform2f(U.res, size, size);
+    draw();
+  }
+  function frame(now) {
+    if (!running) return;
+    const dt = last === null ? 0.016 : Math.min((now - last) / 1000, 0.05);
+    last = now; t += dt;
+    pointer.x += (pointer.tx - pointer.x) * 0.05;
+    pointer.y += (pointer.ty - pointer.y) * 0.05;
+    burst *= Math.pow(0.04, dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function sync() {
+    const should = !paused && visible && !document.hidden;
+    if (should && !running) { running = true; last = null; requestAnimationFrame(frame); }
+    if (!should) running = false;
+  }
+  calm.addEventListener('change', e => { paused = e.matches; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(hero);
+  cv.addEventListener('webglcontextlost', () => { running = false; visible = false; fail('context lost'); });
+
+  paintLabel();
+  new ResizeObserver(resize).observe(cv);
+  if (document.fonts) document.fonts.load('800 295px Inter').catch(() => {}).then(() => { paintLabel(); draw(); });
+  resize(); sync();
+})();
+</script>
+
+<script id="space-frag" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 res;      // canvas size in CSS pixels
+uniform float scale;   // device pixels per CSS pixel
+uniform vec4 stage;    // x, y, width, height of the stage in CSS pixels
+uniform vec2 pointer;
+uniform float time, side;
+
+// Scene positions are in stage widths, measured from the stage's top-left corner
+const vec2 CENTRE = vec2(0.37, 1.007); // planet
+const float R = 0.635;
+
+float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float hash3(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float noise2(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float noise3(vec3 p){
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm2(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return s; }
+float fbm3(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise3(p); p = p * 2.07 + 3.1; a *= 0.5; } return s; }
+
+float segment(vec2 p, vec2 a, vec2 b){ vec2 u = b - a, w = p - a; return length(w - u * clamp(dot(w, u) / dot(u, u), 0.0, 1.0)); }
+
+// A layer of twinkling stars on a pixel grid; the brightest get cross flares
+vec3 stars(vec2 px, float cellSize, float density, float size, float flare){
+  vec2 g = px / cellSize, id = floor(g);
+  float h = hash(id + cellSize);
+  if (h < 1.0 - density) return vec3(0.0);
+  vec2 at = vec2(hash(id + 1.3), hash(id + 7.9)) * 0.6 + 0.2;
+  vec2 d = (fract(g) - at) * cellSize;
+  float tw = 0.65 + 0.35 * sin(time * (0.7 + h * 2.5) + h * 90.0);
+  float i = exp(-dot(d, d) / (size * size));
+  i += flare * (exp(-abs(d.y) * 1.8 - abs(d.x) * 0.22) + exp(-abs(d.x) * 1.8 - abs(d.y) * 0.22) + exp(-length(d) * 0.28) * 0.5);
+  vec3 c = mix(vec3(0.55, 0.8, 1.0), vec3(0.88, 0.6, 1.0), step(0.55, hash(id + 4.2)));
+  return c * i * tw;
+}
+
+// Tilted elliptical light trail with a travelling comet
+vec3 orbit(vec2 s, vec2 c, vec2 ab, float angle, vec3 tint, float speed){
+  vec2 q = s - c;
+  q = vec2(cos(angle) * q.x + sin(angle) * q.y, -sin(angle) * q.x + cos(angle) * q.y);
+  float k = length(q / ab);
+  float d = abs(k - 1.0) * k / max(length(q / (ab * ab)), 0.0001);
+  float ph = fract(atan(q.y / ab.y, q.x / ab.x) / 6.28318 - time * speed);
+  float comet = pow(ph, 6.0) * smoothstep(1.0, 0.93, ph);
+  float w = stage.z;
+  float line = exp(-d * w / 0.9) * (0.7 + comet * 1.8);
+  float glow = exp(-d * w / 6.0) * (0.28 + comet * 0.7) + exp(-d * w / 22.0) * 0.07;
+  return tint * (line * 1.2 + glow * 1.15) + vec3(0.8, 0.9, 1.0) * line * comet;
+}
+
+// Bright knots of light
+vec3 beacon(vec2 s, vec2 at, vec3 tint, float power){
+  vec2 d = (s - at) * stage.z;
+  float pulse = 0.85 + 0.15 * sin(time * 1.7 + at.x * 40.0);
+  float core = exp(-dot(d, d) / 7.0) * 1.6;
+  float halo = exp(-length(d) / 13.0) * 0.7;
+  float rays = exp(-abs(d.y) / 1.1 - abs(d.x) / 28.0) + exp(-abs(d.x) / 1.1 - abs(d.y) / 22.0);
+  return mix(tint, vec3(1.0), core * 0.5) * (core + halo + rays * 0.6) * pulse * power;
+}
+
+// Planet surface for a pixel inside the disc
+vec3 planet(vec2 q){
+  vec3 n = vec3(q.x, -q.y, sqrt(max(1.0 - dot(q, q), 0.0)));
+  // tip the globe towards the viewer, then turn it
+  float tilt = 0.85, spin = time * 0.022 + pointer.x * 0.12;
+  vec3 p = vec3(n.x, cos(tilt) * n.y - sin(tilt) * n.z, sin(tilt) * n.y + cos(tilt) * n.z);
+  p = vec3(cos(spin) * p.x + sin(spin) * p.z, p.y, -sin(spin) * p.x + cos(spin) * p.z);
+
+  float warp = fbm3(p * 2.3);
+  float h = fbm3(p * 4.1 + warp * 1.6);
+  float land = smoothstep(0.485, 0.515, h);
+  float detail = fbm3(p * 19.0);
+  vec3 sea = mix(vec3(0.004, 0.022, 0.15), vec3(0.008, 0.07, 0.33), fbm3(p * 7.0));
+  vec3 ground = mix(vec3(0.04, 0.12, 0.38), vec3(0.20, 0.38, 0.80), smoothstep(0.35, 0.72, detail));
+  vec3 col = mix(sea, ground, land);
+  col += vec3(0.10, 0.55, 1.0) * exp(-abs(h - 0.5) / 0.005) * 0.34;           // coastlines
+  float ridge = 1.0 - abs(noise3(p * 34.0) * 2.0 - 1.0);
+  col += vec3(0.14, 0.26, 0.60) * pow(ridge, 6.0) * land * 0.35;              // terrain relief
+
+  float cloud = smoothstep(0.55, 0.86, fbm3(vec3(p.x * 3.4, p.y * 8.5, p.z * 3.4) + warp * 2.4 + 11.0));
+  col = mix(col, vec3(0.30, 0.50, 1.0), cloud * 0.28);
+
+  float light = 0.34 + 0.58 * clamp(dot(n, normalize(vec3(-0.15, 0.85, 0.5))), 0.0, 1.0);
+  col *= light;
+
+  // city lights and the network that joins them
+  float region = smoothstep(0.36, 0.66, fbm3(p * 4.6 + 20.0));
+  float speck = smoothstep(0.71, 0.90, noise3(p * 180.0)) + smoothstep(0.75, 0.92, noise3(p * 90.0));
+  col += vec3(1.0, 0.48, 0.12) * speck * region * (0.35 + 0.8 * land) * 2.5 * smoothstep(0.02, 0.25, n.z);
+
+  vec2 g = p.xz / (1.0 + abs(p.y)) * 11.0;
+  vec2 id = floor(g);
+  float lines = 0.0, nodes = 0.0, hubs = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 c = id + vec2(float(i), float(j));
+    vec2 a = c + 0.15 + 0.7 * vec2(hash(c), hash(c + 5.2));
+    float k = length(g - a), big = step(0.84, hash(c + 9.4));
+    nodes += exp(-k / 0.030) * step(0.35, hash(c + 2.7));
+    vec2 d2 = abs(g - a);
+    hubs += big * (exp(-k / 0.075) * 2.6 + exp(-k / 0.27) * 0.8 + exp(-d2.x / 0.018 - d2.y / 0.28) + exp(-d2.y / 0.018 - d2.x / 0.28));
+    for (int e = 0; e < 3; e++) {
+      vec2 o = e == 0 ? vec2(1, 0) : (e == 1 ? vec2(0, 1) : vec2(1, 1));
+      vec2 c2 = c + o;
+      if (hash(c * 1.7 + o * 3.1) > 0.52) {
+        vec2 b = c2 + 0.15 + 0.7 * vec2(hash(c2), hash(c2 + 5.2));
+        float d = segment(g, a, b);
+        lines = max(lines, exp(-d / 0.017));
+      }
+    }
+  }
+  float seen = smoothstep(0.05, 0.4, n.z);
+  // a few major cities with starburst glare
+  vec2 m = g / 3.1, mid = floor(m);
+  vec2 ma = 0.25 + 0.5 * vec2(hash(mid + 31.0), hash(mid + 57.0));
+  vec2 md = (fract(m) - ma) * 3.1;
+  float mk = length(md);
+  float major = step(0.35, hash(mid + 73.0)) * (exp(-mk / 0.075) * 3.2 + exp(-mk / 0.34) * 0.65
+    + exp(-abs(md.x) / 0.02 - abs(md.y) / 0.5) + exp(-abs(md.y) / 0.02 - abs(md.x) / 0.5));
+  col += vec3(1.0, 0.55, 0.16) * major * seen;
+  col += (vec3(1.0, 0.36, 0.05) * lines * 0.85 + vec3(1.0, 0.60, 0.20) * (nodes * 1.8 + hubs)) * seen * (0.45 + 0.75 * region);
+
+  // atmosphere seen across the surface, blue on the left and violet on the right
+  float f = 1.0 - n.z;
+  vec3 air = mix(vec3(0.05, 0.50, 1.0), vec3(0.62, 0.18, 1.0), smoothstep(-0.05, 0.75, q.x));
+  col += air * (pow(f, 3.3) * 1.35 + pow(f, 9.0) * 1.2);
+  return col;
+}
+
+void main(){
+  vec2 px = vec2(gl_FragCoord.x / scale, res.y - gl_FragCoord.y / scale);
+  vec2 s = (px - stage.xy) / stage.z;
+  vec2 far = px + pointer * vec2(-14.0, -10.0);
+
+  // deep space: indigo base with blue and violet nebulae
+  vec3 col = vec3(0.004, 0.006, 0.042);
+  vec2 n = s * 2.2 + pointer * 0.05 + vec2(time * 0.004, 0.0);
+  float cloudA = fbm2(n + fbm2(n * 1.7) * 1.4);
+  float cloudB = fbm2(n * 1.4 + 7.3 + cloudA);
+  float spread = exp(-dot((s - vec2(0.55, 0.30)) * vec2(0.9, 1.35), (s - vec2(0.55, 0.30)) * vec2(0.9, 1.35)) * 1.7);
+  col += vec3(0.012, 0.07, 0.48) * smoothstep(0.38, 0.88, cloudA) * (0.14 + spread * 0.75);
+  col += vec3(0.26, 0.02, 0.55) * smoothstep(0.48, 0.90, cloudB) * (0.08 + spread * 0.65) * smoothstep(0.15, 0.85, s.x);
+  col += vec3(0.02, 0.045, 0.30) * spread * 0.22;
+  // a diagonal river of dust
+  float river = exp(-pow((s.y - 0.52 + (s.x - 0.5) * 0.62) / 0.085, 2.0));
+  col += mix(vec3(0.05, 0.28, 0.9), vec3(0.5, 0.12, 0.95), s.x) * river * pow(fbm2(s * 11.0), 2.0) * 1.15;
+
+  col += stars(far, 13.0, 0.17, 0.75, 0.0) * 0.75;
+  col += stars(far + 91.0, 31.0, 0.20, 1.15, 0.0);
+  col += stars(far + 17.0, 97.0, 0.16, 1.5, 0.45);
+  col += stars(far, 5.0, 0.07, 0.6, 0.0) * smoothstep(0.35, 0.8, cloudA) * 0.8;
+
+  vec2 q = (s - CENTRE + pointer * 0.008) / R;
+  float r = length(q);
+  float edge = (r - 1.0) * R * stage.z; // pixels outside the horizon
+  float disc = smoothstep(0.8, -0.8, edge);
+  if (disc > 0.0) col = mix(col, planet(q / max(r, 1.0)), disc);
+
+  // horizon: white-hot line, electric blue band and a wide violet haze
+  vec3 air = mix(vec3(0.04, 0.48, 1.0), vec3(0.62, 0.16, 1.0), smoothstep(-0.05, 0.75, q.x));
+  float top = 0.55 + 0.45 * smoothstep(0.1, -0.75, q.y);
+  float o = max(edge, 0.0), in_ = max(-edge, 0.0);
+  col += vec3(0.65, 0.88, 1.0) * exp(-abs(edge) / 2.2) * 1.15 * top;
+  col += air * (exp(-o / 10.0) * (1.0 - disc) * 1.15 + exp(-in_ / 8.0) * disc * 0.75) * top;
+  col += air * exp(-o / 24.0) * (1.0 - disc) * 0.36 * top;
+  col += mix(air, vec3(0.12, 0.10, 0.9), 0.5) * exp(-o / 80.0) * (1.0 - disc) * 0.10;
+
+  // neon orbit trails
+  col += orbit(s, vec2(0.405, 0.150), vec2(0.335, 0.108), -0.17, vec3(0.04, 0.45, 1.0), 0.055);
+  col += orbit(s, vec2(0.485, 0.250), vec2(0.445, 0.095), 0.12, vec3(0.62, 0.10, 1.0), -0.042);
+  col += orbit(s, vec2(0.360, 0.180), vec2(0.285, 0.070), 0.06, vec3(0.16, 0.30, 1.0), 0.08) * 0.65;
+  col += orbit(s, vec2(0.520, 0.130), vec2(0.285, 0.098), 0.09, vec3(0.50, 0.14, 1.0), -0.065) * 0.55;
+  // sweeping light below the planet's flanks
+  col += orbit(s, vec2(0.50, 0.30), vec2(0.78, 0.36), 0.30, vec3(0.20, 0.16, 1.0), 0.03) * 0.30;
+
+  col += beacon(s, vec2(0.330, 0.368), vec3(0.15, 0.55, 1.0), 1.7);
+  col += beacon(s, vec2(0.047, 0.246), vec3(0.65, 0.15, 1.0), 0.75);
+  col += beacon(s, vec2(0.905, 0.100), vec3(0.20, 0.45, 1.0), 0.45);
+  col += beacon(s, vec2(0.790, 0.255), vec3(0.65, 0.20, 1.0), 0.40);
+  // violet light spilling from behind the astronaut
+  vec2 a = (s - vec2(0.68, 0.30)) * vec2(1.0, 1.25);
+  col += vec3(0.18, 0.04, 0.55) * exp(-dot(a, a) * 24.0) * 0.30;
+
+  // calm the area behind the headline so the text stays readable
+  float shade = side > 0.5 ? smoothstep(stage.x - 190.0, stage.x + 90.0, px.x)
+                           : smoothstep(stage.y - 90.0, stage.y + 40.0, px.y);
+  float keep = side > 0.5 ? max(shade, smoothstep(stage.y + stage.z * 0.50, stage.y + stage.z * 0.66, px.y) * 0.45) : shade;
+  col += vec3(0.010, 0.016, 0.085) * (1.0 - keep);
+  col *= mix(side > 0.5 ? 0.55 : 0.70, 1.0, keep);
+
+  // filmic roll-off keeps highlights coloured instead of clipping to white
+  col = 1.0 - exp(-col * 1.5);
+  col = mix(vec3(dot(col, vec3(0.25, 0.60, 0.15))), col, 1.18);
+  col = max(col, 0.0);
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.25); // gentle contrast
+  col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+<script>
+(() => {
+  // Placeholder actions until the other sections exist
+  const toast = document.getElementById('toast');
+  let timer;
+  document.querySelectorAll('[data-soon]').forEach(el => el.addEventListener('click', () => {
+    toast.textContent = el.dataset.soon + ' is not connected yet.';
+    toast.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { toast.hidden = true; }, 2200);
+  }));
+
+  const hero = document.getElementById('hero');
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('space');
+  const astro = document.getElementById('astro');
+  const spark = document.getElementById('spark');
+  const floats = [...document.querySelectorAll('.float')];
+  // Weightless drift. Runs as browser animations, so it stays smooth even if the WebGL scene is slow.
+  // travel = share of stage width, seconds = one full loop, turns = tumbles per loop
+  const drift = [
+    { travel: 0.008, seconds: 34, turns: 0 },   // station
+    { travel: 0.060, seconds: 17, turns: 1 },
+    { travel: 0.055, seconds: 21, turns: -1 },
+    { travel: 0.068, seconds: 24, turns: 1 },
+    { travel: 0.070, seconds: 15, turns: -1 }
+  ];
+  const gentle = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function float() {
+    const ease = gentle.matches ? 0.6 : 1; // smaller and slower for reduced-motion settings
+    floats.forEach((el, i) => {
+      if (!el.animate) return;
+      el.getAnimations().forEach(anim => anim.cancel());
+      const m = drift[i % drift.length], station = el.classList.contains('edge');
+      const reach = m.travel / (parseFloat(el.style.width) / 100) * 100 * ease; // % of the object's own width
+      const frames = [];
+      for (let k = 0; k <= 96; k++) {
+        const a = k / 96 * Math.PI * 2;
+        // whole-number harmonics close the loop without a jump
+        const x = (Math.sin(a + i * 1.9) * 0.75 + Math.sin(a * 3 + i) * 0.25) * reach;
+        const y = (Math.sin(a * 2 + i * 3.1) * 0.45 + Math.cos(a + i) * 0.7) * reach;
+        const near = station ? 1 : 1 + Math.sin(a + i * 4.7) * 0.18 * ease;
+        const turn = station ? Math.sin(a + i) * 3 : m.turns * k / 96 * 360;
+        const lean = station ? 0 : 32 * ease;
+        frames.push({ transform: `translate(${x}%, ${y}%) perspective(500px) rotateX(${Math.sin(a * 2 + i) * lean}deg) rotateY(${Math.cos(a + i * 2) * lean}deg) rotate(${turn}deg) scale(${near})` });
+      }
+      el.animate(frames, { duration: m.seconds * 1000 / ease, iterations: Infinity, delay: -i * 3700 });
+    });
+  }
+  float();
+  gentle.addEventListener('change', float);
+
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false });
+  let ready = false;
+  const U = {};
+  function setup() {
+    if (!gl) throw new Error('WebGL is not available');
+    const prog = gl.createProgram();
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }'],
+      [gl.FRAGMENT_SHADER, document.getElementById('space-frag').textContent]
+    ]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(prog, s);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ['res', 'scale', 'stage', 'pointer', 'time', 'side'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+    ready = true;
+  }
+  try { setup(); } catch (err) { console.warn('Space scene:', err); hero.classList.add('no3d'); }
+
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    pointer.tx = (e.clientX - r.left) / r.width - 0.5;
+    pointer.ty = (e.clientY - r.top) / r.height - 0.5;
+  });
+  hero.addEventListener('pointerleave', () => { pointer.tx = pointer.ty = 0; });
+  let burst = 0, t = 2, last = null, running = false, visible = true;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = calm.matches;
+  stage.addEventListener('pointerdown', () => { burst = 1; });
+
+  function draw() {
+    const px = pointer.x, py = pointer.y, u = stage.clientWidth;
+    const bob = Math.sin(t * 0.9) * u * 0.008;
+    const move = `translate(${px * -10}px, ${-bob + py * -8}px)`;
+    astro.style.transform = move;
+    spark.style.transform = `${move} scale(${1 + Math.sin(t * 4) * 0.12 + burst * 1.6})`;
+    floats.forEach(el => { // pointer parallax, layered on top of the drift
+      const depth = Number(el.dataset.depth);
+      el.style.translate = `${px * -34 * depth}px ${py * -24 * depth}px`;
+    });
+    if (!ready) return;
+    gl.uniform1f(U.time, t);
+    gl.uniform2f(U.pointer, px, py);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function resize() {
+    if (ready) {
+      const hr = hero.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      // cap the pixel count so large screens stay smooth
+      const k = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2200000 / (hr.width * hr.height)));
+      cv.width = Math.round(hr.width * k); cv.height = Math.round(hr.height * k);
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform2f(U.res, hr.width, cv.height / k);
+      gl.uniform1f(U.scale, k);
+      gl.uniform4f(U.stage, sr.left - hr.left, sr.top - hr.top, sr.width, sr.height);
+      gl.uniform1f(U.side, sr.left - hr.left > hr.width * 0.25 ? 1 : 0);
+    }
+    draw();
+  }
+  function frame(now) {
+    if (!running) return;
+    const dt = last === null ? 0.016 : Math.min((now - last) / 1000, 0.05);
+    last = now; t += dt;
+    pointer.x += (pointer.tx - pointer.x) * 0.05;
+    pointer.y += (pointer.ty - pointer.y) * 0.05;
+    burst *= Math.pow(0.04, dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function sync() {
+    const should = !paused && visible && !document.hidden;
+    if (should && !running) { running = true; last = null; requestAnimationFrame(frame); }
+    if (!should) running = false;
+  }
+  calm.addEventListener('change', e => { paused = e.matches; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(hero);
+  cv.addEventListener('webglcontextlost', () => { ready = false; hero.classList.add('no3d'); });
+  const ro = new ResizeObserver(resize);
+  ro.observe(hero); ro.observe(stage);
+  resize(); sync();
+})();
+</script>
+
+</body></html>
