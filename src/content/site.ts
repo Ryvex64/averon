@@ -14,6 +14,20 @@ import project3 from '@/assets/space/project-3.webp';
 import project4 from '@/assets/space/project-4.webp';
 import type { SocialId, TechId } from '@/components/ui/icons';
 
+/**
+ * How the site introduces itself to search engines and link previews: the `<head>` metadata in
+ * `app/layout.tsx` and the structured data in `components/StructuredData.tsx`.
+ * `app/robots.txt` and `app/sitemap.xml` repeat `url`, so change it there too (e.g. for a custom domain).
+ */
+export const SITE = {
+  url: 'https://averon.averon64.workers.dev',
+  name: 'Averon',
+  title: 'Averon | AI Engineer, Full-Stack & Mobile App Developer',
+  description:
+    'I transform ambitious ideas into intelligent digital products through AI, modern web technologies, and cross-platform mobile experiences.',
+  roles: ['AI Engineer', 'Full-Stack Developer', 'Mobile App Developer'],
+} as const;
+
 /** The intro shown beside each section: a small label, a heading and a call to action. */
 export interface SectionIntroContent {
   eyebrow: string;

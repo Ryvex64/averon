@@ -11,11 +11,13 @@ import Projects from '@/components/sections/Projects';
 import Skills from '@/components/sections/Skills';
 import SkyCanvas from '@/components/sections/SkyCanvas';
 import Testimonials from '@/components/sections/Testimonials';
+import StructuredData from '@/components/StructuredData';
 import styles from './page.module.css';
 
 export default function Home() {
   return (
     <ComingSoonProvider>
+      <StructuredData />
       {/* the page's one sky, behind the hero and every section */}
       <SkyCanvas />
       <main>
