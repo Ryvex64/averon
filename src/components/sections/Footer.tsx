@@ -4,7 +4,6 @@ import { SoonButton } from '@/components/hero/ComingSoon';
 import { buttonClass } from '@/components/ui/Button';
 import { ArrowRightIcon, SocialIcon } from '@/components/ui/icons';
 import { CONTACT, NAV, SOCIAL } from '@/content/site';
-import CopyrightYear from './CopyrightYear';
 import styles from './Footer.module.css';
 
 /**
@@ -52,7 +51,7 @@ export default function Footer({ horizon }: { horizon?: ReactNode }) {
           ))}
         </ul>
         <p className={styles.copy}>
-          © <CopyrightYear /> Averon Dev. All rights reserved.
+          © {process.env.BUILD_YEAR} Averon Dev. All rights reserved.
         </p>
       </div>
       <p className={styles.credit}>
