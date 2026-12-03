@@ -1,8 +1,9 @@
-import { ABOUT, SITE, SKILLS, SOCIAL } from '@/content/site';
+import { ABOUT, CONTACT, SITE, SKILLS, SOCIAL } from '@/content/site';
 
 const home = `${SITE.url}/`;
 const id = (name: string) => `${home}#${name}`;
-const sameAs = SOCIAL.flatMap((s) => (s.href ? [s.href] : []));
+/** Profiles elsewhere on the web (not the mailto: link) */
+const sameAs = SOCIAL.flatMap((s) => (s.href.startsWith('https://') ? [s.href] : []));
 
 /** schema.org description of the site and the person behind it, for Google and other crawlers. */
 const graph = {
@@ -33,7 +34,7 @@ const graph = {
       jobTitle: SITE.roles,
       description: ABOUT.body,
       knowsAbout: [...SKILLS.items, ...SKILLS.more].map((s) => s.name),
-      // Filled in as the profiles in SOCIAL get their links
+      email: CONTACT.email,
       ...(sameAs.length > 0 ? { sameAs } : {}),
     },
   ],

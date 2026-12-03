@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import { SoonButton } from '@/components/hero/ComingSoon';
-import { buttonClass } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { ArrowRightIcon, SocialIcon } from '@/components/ui/icons';
 import { CONTACT, NAV, SOCIAL } from '@/content/site';
 import styles from './Footer.module.css';
@@ -21,10 +20,10 @@ export default function Footer({ horizon }: { horizon?: ReactNode }) {
             {CONTACT.lead} <span className={styles.accent}>{CONTACT.accent}</span>
           </h2>
           <p className={styles.body}>{CONTACT.body}</p>
-          <SoonButton what="The contact email" className={buttonClass('primary')}>
+          <ButtonLink href={`mailto:${CONTACT.email}`} variant="primary">
             {CONTACT.cta}
             <ArrowRightIcon />
-          </SoonButton>
+          </ButtonLink>
         </div>
       </section>
 
@@ -42,13 +41,23 @@ export default function Footer({ horizon }: { horizon?: ReactNode }) {
           </ul>
         </nav>
         <ul className={styles.social}>
-          {SOCIAL.map(({ id, label }) => (
-            <li key={id}>
-              <SoonButton what={`The ${label} profile`} className={styles.icon} aria-label={label}>
-                <SocialIcon id={id} />
-              </SoonButton>
-            </li>
-          ))}
+          {SOCIAL.map(({ id, label, href }) => {
+            // profiles open in a new tab, so the visitor keeps their place here; email opens the mail app
+            const external = href.startsWith('http');
+            return (
+              <li key={id}>
+                <a
+                  href={href}
+                  className={styles.icon}
+                  title={label}
+                  aria-label={external ? `${label} (opens in a new tab)` : label}
+                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  <SocialIcon id={id} />
+                </a>
+              </li>
+            );
+          })}
         </ul>
         <p className={styles.copy}>
           © {process.env.BUILD_YEAR} Averon Dev. All rights reserved.
