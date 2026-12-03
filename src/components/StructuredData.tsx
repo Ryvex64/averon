@@ -32,7 +32,7 @@ const graph = {
       url: home,
       jobTitle: SITE.roles,
       description: ABOUT.body,
-      knowsAbout: SKILLS.items.map((s) => s.name),
+      knowsAbout: [...SKILLS.items, ...SKILLS.more].map((s) => s.name),
       // Filled in as the profiles in SOCIAL get their links
       ...(sameAs.length > 0 ? { sameAs } : {}),
     },
