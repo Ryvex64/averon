@@ -186,12 +186,14 @@ export const CONTACT = {
   accent: 'Amazing',
   body: "Have a project in mind? Let's talk!",
   cta: 'Contact Me',
+  email: 'falconxxx475@gmail.com',
 };
 
-/** Social profiles; add each `href` once the profile is known. */
-export const SOCIAL: readonly { id: SocialId; label: string; href?: string }[] = [
-  { id: 'github', label: 'GitHub' },
-  { id: 'linkedin', label: 'LinkedIn' },
-  { id: 'youtube', label: 'YouTube' },
-  { id: 'x', label: 'X' },
+/**
+ * Where to find me, shown as icons in the footer. `label` names each link for screen readers and
+ * in its tooltip.
+ */
+export const SOCIAL: readonly { id: SocialId; label: string; href: string }[] = [
+  { id: 'gmail', label: `Email ${CONTACT.email}`, href: `mailto:${CONTACT.email}` },
+  { id: 'github', label: 'GitHub: averon64', href: 'https://github.com/averon64' },
 ];
