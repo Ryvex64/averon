@@ -52,14 +52,16 @@ function Panel({ className, children }: { className: string; children: ReactNode
   return <div className={`${styles.panel} ${className}`}>{children}</div>;
 }
 
-/** The About illustration: the holographic cube inside its orbit rings, with floating dashboards. */
-export default function AboutArt({ cube }: { cube?: ReactNode }) {
+/**
+ * A flat drawing of the About scene: a glass cube inside its orbit rings, with floating dashboards.
+ * Shown while the 3D scene loads and instead of it where WebGL can't run.
+ */
+export default function AboutArt() {
   return (
     <div className={styles.art} aria-hidden="true">
       <Rings part="back" />
       <div className={styles.cubeSlot}>
-        <div className={styles.fallback} />
-        {cube}
+        <div className={styles.cube} />
       </div>
       <Rings part="front" />
 
