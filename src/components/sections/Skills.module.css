@@ -8,7 +8,7 @@
 }
 
 /* Four tiles on the first row, five on the second, as in the design */
-.grid > li:nth-child(5) {
+.main > li:nth-child(5) {
   grid-column: 1;
 }
 
@@ -76,12 +76,36 @@
   height: 22px;
 }
 
+/* The extra skills: hidden until the "More" tile opens the grid, then rising in one by one */
+.extra {
+  display: none;
+}
+
+.main[data-open] > .extra {
+  display: flex;
+  animation: rise 0.55s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+  animation-delay: calc(60ms + var(--i, 0) * 45ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   }
 
-  .grid > li:nth-child(5) {
+  .main > li:nth-child(5) {
     grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main[data-open] > .extra {
+    animation: none;
   }
 }

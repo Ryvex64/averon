@@ -87,7 +87,16 @@ export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
   ],
 };
 
-export const SKILLS: SectionIntroContent & { items: readonly { id: TechId; name: string }[] } = {
+export interface Skill {
+  id: TechId;
+  name: string;
+}
+
+export const SKILLS: SectionIntroContent & {
+  items: readonly Skill[];
+  /** Revealed by the "More" tile, in rows of five. */
+  more: readonly Skill[];
+} = {
   eyebrow: 'My Skills',
   lead: 'Technologies',
   accent: 'I Work With',
@@ -102,6 +111,18 @@ export const SKILLS: SectionIntroContent & { items: readonly { id: TechId; name:
     { id: 'next', name: 'Next.js' },
     { id: 'node', name: 'Node.js' },
     { id: 'python', name: 'Python' },
+  ],
+  more: [
+    { id: 'javascript', name: 'JavaScript' },
+    { id: 'reactnative', name: 'React Native' },
+    { id: 'tensorflow', name: 'TensorFlow' },
+    { id: 'postgresql', name: 'PostgreSQL' },
+    { id: 'pytorch', name: 'PyTorch' },
+    { id: 'mongodb', name: 'MongoDB' },
+    { id: 'huggingface', name: 'Hugging Face' },
+    { id: 'docker', name: 'Docker' },
+    { id: 'cloudflare', name: 'Cloudflare' },
+    { id: 'langchain', name: 'LangChain' },
   ],
 };
 
