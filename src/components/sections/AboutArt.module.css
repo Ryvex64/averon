@@ -28,8 +28,8 @@
   translate: -50% -50%;
 }
 
-/* Stand-in while the WebGL cube isn't running: a glass cube drawn with CSS */
-.fallback {
+/* A glass cube drawn with CSS, holding a globe */
+.cube {
   position: absolute;
   inset: 24%;
   border: 2px solid #9be2ff;
@@ -41,17 +41,13 @@
     0 0 14px rgba(79, 180, 255, 0.45);
 }
 
-.fallback::after {
+.cube::after {
   content: "";
   position: absolute;
   inset: 22%;
   border-radius: 50%;
   border: 1.5px solid rgba(155, 226, 255, 0.8);
   background: radial-gradient(circle at 40% 35%, rgba(90, 190, 255, 0.5), rgba(40, 60, 200, 0.15) 70%);
-}
-
-.cubeSlot[data-live] .fallback {
-  display: none;
 }
 
 /* Small floating dashboards: glass with a lit edge, tilted toward the cube */
