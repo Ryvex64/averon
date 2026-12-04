@@ -13,8 +13,6 @@
 .screen {
   --progress: 0;
   --emblem: clamp(132px, min(40vmin, 29dvh), 250px);
-  /* how much of the planet's horizon shows along the bottom */
-  --rise: clamp(70px, 15vh, 170px);
   position: fixed;
   top: 0;
   bottom: 0;
@@ -26,8 +24,6 @@
   /* one column exactly as wide as the screen, however wide the content would like to be */
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  /* centre the content in the sky above the horizon */
-  padding-bottom: calc(var(--rise) * 0.55);
   overflow: hidden;
   isolation: isolate;
   background: radial-gradient(130% 95% at 50% 36%, #0c1250 0%, #070a33 34%, #04061f 62%, #02030f 100%);
@@ -70,7 +66,7 @@
   height: 0;
 }
 
-/* ---- The backdrop: nebulae, stars, planets and drifting rocks ---- */
+/* ---- The backdrop: nebulae, stars and drifting rocks ---- */
 
 .space {
   position: absolute;
@@ -151,34 +147,6 @@
   }
 }
 
-/* A dark planet in the top-left corner, a crescent of light on the side facing the middle */
-.planet {
-  position: absolute;
-  left: -11vmax;
-  top: -12vmax;
-  width: 31vmax;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, #020312 0%, #03041a 52%, #070a30 80%, #10165a 100%);
-  box-shadow:
-    inset -14px -16px 28px -10px rgba(110, 160, 255, 0.6),
-    0 0 40px rgba(70, 96, 255, 0.12);
-}
-
-/* and a small moon on the right */
-.moon {
-  position: absolute;
-  right: 7%;
-  top: 27%;
-  width: clamp(30px, 5.4vmax, 88px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 32%, #4d37ad 0%, #261871 34%, #0d0a3c 68%, #06051d 100%);
-  box-shadow:
-    inset 3px 3px 9px rgba(196, 150, 255, 0.45),
-    0 0 22px rgba(140, 92, 255, 0.22);
-}
-
 .rock {
   position: absolute;
   left: var(--x);
@@ -193,44 +161,6 @@
   to {
     transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--turn));
   }
-}
-
-/* A planet's horizon along the bottom, its rim lit cyan to magenta like the hero's Earth */
-.horizon {
-  position: absolute;
-  left: 50%;
-  top: calc(100% - var(--rise));
-  width: max(165vw, 1500px);
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #010209 90%, #040830 96.5%, #12227a 99%, #3d6dff 100%);
-  box-shadow:
-    0 -2px 16px rgba(72, 170, 255, 0.45),
-    0 -12px 70px rgba(92, 112, 255, 0.32),
-    0 -40px 160px rgba(120, 64, 255, 0.24);
-}
-
-/* the rim (before) and its glow (after): cyan on the left, through blue and violet, to magenta */
-.horizon::before,
-.horizon::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  background: conic-gradient(from -48deg, #3fe0ff, #4f8dff 30deg, #8a63ff 62deg, #e148f7 96deg, transparent 112deg 338deg, #3fe0ff);
-}
-
-.horizon::before {
-  inset: 0;
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 1.5px));
-  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 1.5px));
-}
-
-.horizon::after {
-  inset: -60px;
-  opacity: 0.5;
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 84px), #000 calc(100% - 60px), transparent);
-  mask: radial-gradient(closest-side, transparent calc(100% - 84px), #000 calc(100% - 60px), transparent);
 }
 
 .dust > span {
@@ -976,17 +906,6 @@
     display: none;
   }
 
-  .planet {
-    left: -20vmax;
-    top: -17vmax;
-    width: 38vmax;
-  }
-
-  .moon {
-    top: 10%;
-    right: 8%;
-  }
-
   /* fewer rocks and specks, clear of the stages */
   .rock:nth-of-type(n + 3),
   .dust > span:nth-child(2n) {
@@ -998,7 +917,6 @@
 @media (max-height: 560px) {
   .screen {
     --emblem: clamp(84px, 24dvh, 140px);
-    --rise: 40px;
   }
 
   .content {

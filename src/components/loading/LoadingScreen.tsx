@@ -125,8 +125,6 @@ export default function LoadingScreen({ children }: { children: ReactNode }) {
         <div className={styles.space} aria-hidden="true">
           <span className={styles.nebula} />
           <span className={styles.stars} />
-          <span className={styles.planet} />
-          <span className={styles.moon} />
           {ROCKS.map((rock, i) => (
             <Image
               key={i}
@@ -150,7 +148,6 @@ export default function LoadingScreen({ children }: { children: ReactNode }) {
               }
             />
           ))}
-          <span className={styles.horizon} />
           <span className={styles.dust}>
             {DUST.map(([x, y, size, time, delay], i) => (
               <span key={i} style={{ '--x': `${x}%`, '--y': `${y}%`, '--s': `${size}px`, '--time': `${time}s`, '--delay': `${delay}s` } as Vars} />
