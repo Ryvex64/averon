@@ -20,7 +20,7 @@ import type { SocialId, TechId } from '@/components/ui/icons';
  * `app/robots.txt` and `app/sitemap.xml` repeat `url`, so change it there too (e.g. for a custom domain).
  */
 export const SITE = {
-  url: 'https://averon.averon64.workers.dev',
+  url: 'https://averon.falconxxx.workers.dev',
   name: 'Averon',
   title: 'Averon | AI Engineer, Full-Stack & Mobile App Developer',
   description:

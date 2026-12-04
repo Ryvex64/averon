@@ -14,7 +14,9 @@ export const metadata: Metadata = {
   title: SITE.title,
   description: SITE.description,
   alternates: { canonical: '/' },
-  // The share image is the opengraph-image.jpg file convention (a 1200×630 shot of the hero).
+  // The share image is the opengraph-image.jpg file convention: the brand badge (assets/brand/averon-badge.webp)
+  // centred on the starry page background at 1200×630. The convention can't take .webp, hence the JPEG copy.
+  // Its absolute URL is built from metadataBase, so SITE.url must be the live host or previews come up empty.
   // Open Graph takes the title and description above, and the X card takes all three from Open Graph.
   openGraph: {
     type: 'website',
