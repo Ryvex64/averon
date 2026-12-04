@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { canRunWebGL2 } from '@/lib/about-scene/capability';
+import { afterLoadingScreen } from '@/lib/loading/client';
 import styles from './AboutScene.module.css';
 
 // three.js and the scene load only when the scene is about to be seen, never on the server
@@ -69,11 +70,16 @@ export default function AboutScene({
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    let unmounted = false;
     const near = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         near.disconnect();
-        setStatus((s) => (s === 'idle' ? (canRunWebGL2() ? 'loading' : 'failed') : s));
+        // Not part of the first screen: start once the loading screen has gone, so three.js
+        // doesn't compete with the downloads the first screen is waiting for.
+        void afterLoadingScreen().then(() => {
+          if (!unmounted) setStatus((s) => (s === 'idle' ? (canRunWebGL2() ? 'loading' : 'failed') : s));
+        });
       },
       { rootMargin: '50% 0px' },
     );
@@ -82,6 +88,7 @@ export default function AboutScene({
     near.observe(root);
     seen.observe(root);
     return () => {
+      unmounted = true;
       near.disconnect();
       seen.disconnect();
     };

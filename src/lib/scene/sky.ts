@@ -1,5 +1,7 @@
 import { createFullscreenProgramAsync } from '../gl/program';
 import { PLANET } from '../hero/config';
+import { afterLoadingScreen, fetchTextureImage, loadingTracker } from '../loading/client';
+import { TASK, TEXTURE } from '../loading/plan';
 import type { Scene } from './runner';
 import { SKY_FRAGMENT } from './shaders/sky.frag';
 
@@ -89,35 +91,55 @@ export async function createSky(canvas: HTMLCanvasElement, redraw: () => void, i
     'res', 'scale', 'drift', 'time', 'pointer', 'planet', 'nebRect', 'nebInfo', 'nebHero', 'nebCliffs', 'nebRidge',
   ] as const);
   const U = program.uniforms;
+  const tracker = loadingTracker();
+  tracker.done(TASK.skyGpu);
 
   // The three photos: transparent until loaded
   const loaded = [false, false, false];
   let disposed = false;
-  const textures = [images.hero, images.cliffs, images.ridge].map((url, unit) => {
+  const textures = [0, 1, 2].map((unit) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     for (const name of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE);
     for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR);
-    const image = new Image();
-    image.decoding = 'async';
-    image.src = url;
-    image
-      .decode()
-      .then(() => {
-        if (disposed || gl.isContextLost()) return;
-        gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); // hue and strength are kept apart
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-        loaded[unit] = true;
-        redraw();
-      })
-      .catch(() => {
-        // That nebula just stays away.
-      });
     return texture;
+  });
+  /** Puts a decoded photo on its texture. False if the sky is gone or its context lost. */
+  const upload = (unit: number, image: HTMLImageElement) => {
+    if (disposed || gl.isContextLost()) return false;
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); // hue and strength are kept apart
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    loaded[unit] = true;
+    redraw();
+    return true;
+  };
+  // The nebula behind the hero is part of the first screen, so the loading screen waits for it.
+  fetchTextureImage(images.hero, TEXTURE.nebula)
+    .then((image) => {
+      if (upload(0, image)) tracker.done(TEXTURE.nebula.upload);
+      else if (gl.isContextLost()) tracker.skip(TEXTURE.nebula.upload, 'WebGL context lost');
+    })
+    .catch(() => {
+      // That nebula just stays away.
+    });
+  // The other two belong to sections further down: they wait until the loading screen is gone.
+  void afterLoadingScreen().then(() => {
+    [images.cliffs, images.ridge].forEach((url, i) => {
+      if (disposed) return;
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = url;
+      image
+        .decode()
+        .then(() => upload(i + 1, image))
+        .catch(() => {
+          // That nebula just stays away.
+        });
+    });
   });
   gl.uniform1i(U.nebHero, 0);
   gl.uniform1i(U.nebCliffs, 1);

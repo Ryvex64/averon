@@ -1,6 +1,7 @@
 import { createFullscreenProgram } from '../gl/program';
 import { loadMap, placeholderTexture } from '../gl/texture';
-import { PLANET } from './config';
+import { TEXTURE, type TextureTask } from '../loading/plan';
+import { EARTH_MAPS, PLANET } from './config';
 import { SPACE_FRAGMENT } from './shaders/space.frag';
 
 export interface SpaceFrame {
@@ -20,19 +21,6 @@ export interface SpaceScene {
 
 /** Upper bound on rendered pixels, so large screens stay smooth. */
 const MAX_PIXELS = 2_200_000;
-
-
-/**
- * Earth maps, made from NASA imagery (public domain; credit NASA): Blue Marble colour with shaded
- * relief and sea-floor depth, and Earth at Night city lights, plus a land/water mask. Taken from the
- * example assets of the three-globe package (MIT) and resized for the web.
- */
-const EARTH_MAPS = {
-  colorLarge: '/images/earth/earth-color-4096.webp',
-  colorSmall: '/images/earth/earth-color-2048.webp',
-  /** r = water, g = city lights (b is unused and empty) */
-  data: '/images/earth/earth-data-2048.webp',
-};
 
 /** Planet diameter, in device pixels, from which the 4096px colour map shows extra detail. */
 const LARGE_PLANET_PX = 800;
@@ -75,8 +63,9 @@ export function createSpaceScene(
   let shownAt: number | null = null;
   let colorRequested = false;
 
-  const load = (texture: WebGLTexture, unit: number, url: string) => {
-    loadMap(gl, texture, unit, url, () => disposed)
+  // Both maps are part of the first screen, so each reports to the loading screen as it arrives.
+  const load = (texture: WebGLTexture, unit: number, url: string, task: TextureTask) => {
+    loadMap(gl, texture, unit, url, () => disposed, task)
       .then((loaded) => {
         if (loaded && --waiting === 0) {
           shownAt = performance.now();
@@ -87,7 +76,7 @@ export function createSpaceScene(
         // Keep the plain globe if a map can't be loaded.
       });
   };
-  load(dataMap, 1, EARTH_MAPS.data);
+  load(dataMap, 1, EARTH_MAPS.data, TEXTURE.earthData);
 
   return {
     resize() {
@@ -113,7 +102,7 @@ export function createSpaceScene(
         colorRequested = true;
         const planetPx = 2 * PLANET.radius * sr.width * k;
         const large = planetPx >= LARGE_PLANET_PX && (gl.getParameter(gl.MAX_TEXTURE_SIZE) as number) >= 4096;
-        load(colorMap, 0, large ? EARTH_MAPS.colorLarge : EARTH_MAPS.colorSmall);
+        load(colorMap, 0, large ? EARTH_MAPS.colorLarge : EARTH_MAPS.colorSmall, TEXTURE.earthColor);
       }
     },
 
