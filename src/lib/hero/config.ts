@@ -4,6 +4,18 @@
  */
 export const PLANET = { x: 0.37, y: 1.007, radius: 0.635 } as const;
 
+/**
+ * Earth maps, made from NASA imagery (public domain; credit NASA): Blue Marble colour with shaded
+ * relief and sea-floor depth, and Earth at Night city lights, plus a land/water mask. Taken from the
+ * example assets of the three-globe package (MIT) and resized for the web.
+ */
+export const EARTH_MAPS = {
+  colorLarge: '/images/earth/earth-color-4096.webp',
+  colorSmall: '/images/earth/earth-color-2048.webp',
+  /** r = water, g = city lights (b is unused and empty) */
+  data: '/images/earth/earth-data-2048.webp',
+} as const;
+
 /** How a floating sprite wanders around its resting place. */
 export interface DriftSpec {
   /** Distance travelled, as a share of the stage width. */

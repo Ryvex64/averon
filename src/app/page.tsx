@@ -3,6 +3,7 @@ import Header from '@/components/hero/Header';
 import HeroCopy from '@/components/hero/HeroCopy';
 import HeroScene from '@/components/hero/HeroScene';
 import TechStrip from '@/components/hero/TechStrip';
+import LoadingScreen from '@/components/loading/LoadingScreen';
 import About from '@/components/sections/About';
 import Experience from '@/components/sections/Experience';
 import Footer from '@/components/sections/Footer';
@@ -16,22 +17,25 @@ import styles from './page.module.css';
 
 export default function Home() {
   return (
-    <ComingSoonProvider>
-      <StructuredData />
-      {/* the page's one sky, behind the hero and every section */}
-      <SkyCanvas />
-      <main>
-        {/* Header, copy and strip are Server Components passed into the client-side scene */}
-        <HeroScene header={<Header />} copy={<HeroCopy />} strip={<TechStrip />} />
-        <div className={styles.below}>
-          <About />
-          <Projects />
-          <Skills />
-          <Experience />
-          <Testimonials />
-        </div>
-      </main>
-      <Footer horizon={<HorizonCanvas />} />
-    </ComingSoonProvider>
+    // covers the page until its first screen is ready: the hero's code, images and 3D scene
+    <LoadingScreen>
+      <ComingSoonProvider>
+        <StructuredData />
+        {/* the page's one sky, behind the hero and every section */}
+        <SkyCanvas />
+        <main>
+          {/* Header, copy and strip are Server Components passed into the client-side scene */}
+          <HeroScene header={<Header />} copy={<HeroCopy />} strip={<TechStrip />} />
+          <div className={styles.below}>
+            <About />
+            <Projects />
+            <Skills />
+            <Experience />
+            <Testimonials />
+          </div>
+        </main>
+        <Footer horizon={<HorizonCanvas />} />
+      </ComingSoonProvider>
+    </LoadingScreen>
   );
 }

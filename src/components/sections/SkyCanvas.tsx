@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 import cliffs from '@/assets/space/nebula-cliffs.webp';
 import hero from '@/assets/space/nebula-hero.webp';
 import ridge from '@/assets/space/nebula-ridge.webp';
+import { loadingTracker } from '@/lib/loading/client';
+import { TASK, TEXTURE } from '@/lib/loading/plan';
 import { runScene } from '@/lib/scene/runner';
 import { createSky } from '@/lib/scene/sky';
 import styles from './SkyCanvas.module.css';
@@ -32,6 +34,9 @@ export default function SkyCanvas() {
       onFail: () => {
         canvas.dataset.failed = '';
         delete root.dataset.sky;
+        // The static star tiles stand in, so the loading screen needn't wait for the sky's parts.
+        const tracker = loadingTracker();
+        for (const id of [TASK.skyGpu, TEXTURE.nebula.download, TEXTURE.nebula.upload]) tracker.skip(id, 'sky unavailable');
       },
     });
     return () => {

@@ -1,3 +1,5 @@
+import { loadingTracker } from '../loading/client';
+import { TASK, TEXTURE } from '../loading/plan';
 import { FLOATS } from './config';
 import { startDrift } from './drift';
 import { createHoloCube, type HoloCube } from './holo-cube';
@@ -56,6 +58,18 @@ export function startHeroEngine({ hero, stage, spaceCanvas, holoCanvas, astro, s
   } catch (error) {
     console.warn('AI cube:', error);
     stage.dataset.nocube = '';
+  }
+
+  // Tell the loading screen the programs are compiled (or can't be). Without the Earth scene its
+  // maps will never load: the CSS stand-in shows instead, so the screen needn't wait for them.
+  const tracker = loadingTracker();
+  if (space || cube) tracker.done(TASK.heroGpu);
+  else tracker.skip(TASK.heroGpu, 'no WebGL');
+  if (!space) {
+    for (const map of [TEXTURE.earthData, TEXTURE.earthColor]) {
+      tracker.skip(map.download, 'no WebGL');
+      tracker.skip(map.upload, 'no WebGL');
+    }
   }
 
   const onSpaceLost = () => {

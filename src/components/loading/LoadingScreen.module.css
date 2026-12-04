@@ -1,0 +1,1045 @@
+/*
+ * The loading screen (LoadingScreen.tsx): a cover over the page while the first screen loads.
+ *
+ * Everything that moves is an animation of transform or opacity, so it runs on the compositor and
+ * stays smooth while the page underneath parses, hydrates and compiles its shaders. The inline
+ * script (lib/loading/screen.ts) drives the screen through attributes:
+ *   .screen[data-live]       the script is running
+ *   .screen[data-phase]      stalled | failed | complete | leaving | done
+ *   .step[data-state]        pending | active | done
+ *   --progress on .screen    the share shown, 0 to 1 (the figure is written as text)
+ */
+
+.screen {
+  --progress: 0;
+  --emblem: clamp(132px, min(40vmin, 29dvh), 250px);
+  /* how much of the planet's horizon shows along the bottom */
+  --rise: clamp(70px, 15vh, 170px);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* the whole window, scrollbar or not, so nothing moves when the page's scrollbar comes back */
+  width: 100vw;
+  z-index: 100;
+  display: grid;
+  /* one column exactly as wide as the screen, however wide the content would like to be */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  /* centre the content in the sky above the horizon */
+  padding-bottom: calc(var(--rise) * 0.55);
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(130% 95% at 50% 36%, #0c1250 0%, #070a33 34%, #04061f 62%, #02030f 100%);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+/* Hold the page still behind the screen until it starts to leave. The page gets its scrollbar back
+   while the screen is still opaque, so the reflow that makes room for it is never seen. */
+:root:has(.screen:not([data-phase='leaving'], [data-phase='done'])) {
+  overflow: hidden;
+}
+
+/* Should the script never run, the screen retires itself and lets go of the page (with no
+   JavaScript at all, it isn't shown in the first place) */
+.screen:not([data-live]) {
+  animation: retire 0.6s ease 20s forwards;
+}
+
+:root:has(.screen:not([data-live])) {
+  animation: unlock 0s linear 20.6s forwards;
+}
+
+@keyframes retire {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes unlock {
+  to {
+    overflow: visible;
+  }
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---- The backdrop: nebulae, stars, planets and drifting rocks ---- */
+
+.space {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nebula {
+  position: absolute;
+  inset: 0;
+}
+
+/* Blue clouds on the left and violet on the right, each a few soft layers, drifting slowly */
+.nebula::before,
+.nebula::after {
+  content: '';
+  position: absolute;
+  width: 78%;
+  height: 92%;
+  animation: drift 30s ease-in-out infinite alternate;
+}
+
+.nebula::before {
+  left: -22%;
+  top: 12%;
+  background:
+    radial-gradient(30% 20% at 36% 36%, rgba(96, 172, 255, 0.5), transparent 70%),
+    radial-gradient(22% 30% at 52% 58%, rgba(40, 100, 250, 0.5), transparent 72%),
+    radial-gradient(26% 18% at 26% 72%, rgba(56, 214, 255, 0.34), transparent 70%),
+    radial-gradient(18% 14% at 64% 28%, rgba(110, 140, 255, 0.36), transparent 70%),
+    radial-gradient(62% 52% at 42% 50%, rgba(24, 60, 190, 0.42), transparent 76%);
+}
+
+.nebula::after {
+  right: -24%;
+  top: -2%;
+  background:
+    radial-gradient(30% 20% at 62% 32%, rgba(168, 90, 255, 0.5), transparent 70%),
+    radial-gradient(22% 30% at 46% 58%, rgba(118, 54, 240, 0.48), transparent 72%),
+    radial-gradient(24% 16% at 72% 70%, rgba(228, 88, 255, 0.34), transparent 70%),
+    radial-gradient(16% 14% at 36% 26%, rgba(196, 120, 255, 0.34), transparent 70%),
+    radial-gradient(62% 52% at 56% 48%, rgba(80, 32, 184, 0.44), transparent 76%);
+  animation-duration: 37s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-2%, 1.5%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(3%, -2%, 0) scale(1.08);
+  }
+}
+
+/* The site's own star tiles (globals.css shows the same ones behind the page). They're white on
+   black, so they're screened over the nebulae: black leaves what's behind untouched. */
+.stars {
+  position: absolute;
+  inset: -4%;
+  mix-blend-mode: screen;
+  background-image:
+    image-set(url('../../assets/stars/stars-bright.webp') 1x, url('../../assets/stars/stars-bright@2x.webp') 2x),
+    image-set(url('../../assets/stars/stars-faint.webp') 1x, url('../../assets/stars/stars-faint@2x.webp') 2x);
+  background-size:
+    1440px 1248px,
+    1024px 1024px;
+  background-blend-mode: screen;
+  animation: starfield 80s ease-in-out infinite alternate;
+}
+
+@keyframes starfield {
+  to {
+    transform: translate3d(-2.5%, -1.5%, 0);
+  }
+}
+
+/* A dark planet in the top-left corner, a crescent of light on the side facing the middle */
+.planet {
+  position: absolute;
+  left: -11vmax;
+  top: -12vmax;
+  width: 31vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #020312 0%, #03041a 52%, #070a30 80%, #10165a 100%);
+  box-shadow:
+    inset -14px -16px 28px -10px rgba(110, 160, 255, 0.6),
+    0 0 40px rgba(70, 96, 255, 0.12);
+}
+
+/* and a small moon on the right */
+.moon {
+  position: absolute;
+  right: 7%;
+  top: 27%;
+  width: clamp(30px, 5.4vmax, 88px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #4d37ad 0%, #261871 34%, #0d0a3c 68%, #06051d 100%);
+  box-shadow:
+    inset 3px 3px 9px rgba(196, 150, 255, 0.45),
+    0 0 22px rgba(140, 92, 255, 0.22);
+}
+
+.rock {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: auto;
+  filter: brightness(0.72) saturate(1.15) drop-shadow(0 0 6px rgba(124, 84, 255, 0.5));
+  animation: tumble var(--time) ease-in-out infinite alternate;
+}
+
+@keyframes tumble {
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--turn));
+  }
+}
+
+/* A planet's horizon along the bottom, its rim lit cyan to magenta like the hero's Earth */
+.horizon {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--rise));
+  width: max(165vw, 1500px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #010209 90%, #040830 96.5%, #12227a 99%, #3d6dff 100%);
+  box-shadow:
+    0 -2px 16px rgba(72, 170, 255, 0.45),
+    0 -12px 70px rgba(92, 112, 255, 0.32),
+    0 -40px 160px rgba(120, 64, 255, 0.24);
+}
+
+/* the rim (before) and its glow (after): cyan on the left, through blue and violet, to magenta */
+.horizon::before,
+.horizon::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: conic-gradient(from -48deg, #3fe0ff, #4f8dff 30deg, #8a63ff 62deg, #e148f7 96deg, transparent 112deg 338deg, #3fe0ff);
+}
+
+.horizon::before {
+  inset: 0;
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 1.5px));
+}
+
+.horizon::after {
+  inset: -60px;
+  opacity: 0.5;
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 84px), #000 calc(100% - 60px), transparent);
+  mask: radial-gradient(closest-side, transparent calc(100% - 84px), #000 calc(100% - 60px), transparent);
+}
+
+.dust > span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, rgba(150, 205, 255, 0.6) 55%, transparent 72%);
+  opacity: 0;
+  animation: twinkle var(--time) ease-in-out var(--delay) infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.6);
+  }
+
+  50% {
+    opacity: 0.95;
+    transform: translate3d(0, -6px, 0) scale(1.15);
+  }
+}
+
+/* ---- The emblem ---- */
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.3vh, 24px);
+  width: min(700px, 100% - 32px);
+  padding-block: 16px;
+  text-align: center;
+}
+
+.emblem {
+  position: relative;
+  flex: none;
+  width: var(--emblem);
+  aspect-ratio: 1;
+  margin-block: calc(var(--emblem) * 0.04) calc(var(--emblem) * 0.08);
+  animation: emerge 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* the light behind it, breathing */
+.halo {
+  position: absolute;
+  inset: -36%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(66, 140, 255, 0.5), rgba(124, 77, 255, 0.28) 42%, rgba(160, 60, 255, 0.1) 66%, transparent);
+  animation: breathe 5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.logo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 12px rgba(56, 182, 255, 0.45)) drop-shadow(0 0 30px rgba(150, 70, 255, 0.35));
+}
+
+/* now and then a sweep of light crosses it */
+.shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.shine::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(220, 240, 255, 0.18) 50%, transparent);
+  transform: translateX(-150%) skewX(-14deg);
+  animation: sweep 7s ease-in-out 1.6s infinite;
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-150%) skewX(-14deg);
+  }
+
+  28%,
+  100% {
+    transform: translateX(400%) skewX(-14deg);
+  }
+}
+
+/* Orbit rings, each split into its far half (behind the emblem) and its near half (in front) */
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--emblem) * var(--size));
+  aspect-ratio: 1 / var(--flat);
+  translate: -50% -50%;
+  rotate: var(--tilt);
+  pointer-events: none;
+}
+
+.back {
+  z-index: 1;
+  opacity: 0.6;
+  clip-path: inset(-30% -10% 50% -10%);
+}
+
+.front {
+  z-index: 3;
+  clip-path: inset(50% -10% -30% -10%);
+}
+
+/* the ring: an even line whatever its shape, glowing */
+.path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 3px rgba(110, 160, 255, 0.85)) drop-shadow(0 0 9px rgba(150, 90, 255, 0.45));
+}
+
+.path ellipse {
+  fill: none;
+  stroke: url(#loading-orbit);
+  stroke-width: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+
+/* a flash of light running round it: a circle seen at an angle, so it speeds up across the
+   front and back and slows at the sides, like a real orbit */
+.ellipse {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  scale: 1 var(--flat);
+}
+
+.comet {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 0turn 0.6turn,
+    rgba(80, 190, 255, 0.3) 0.84turn,
+    rgba(206, 236, 255, 0.95) 0.978turn,
+    #fff 0.994turn,
+    transparent 0.998turn
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 3.5px), #000 calc(100% - 1px), transparent);
+  mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 3.5px), #000 calc(100% - 1px), transparent);
+  animation: lap var(--lap) linear var(--start) infinite;
+}
+
+@keyframes lap {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* glints of light around the emblem */
+.sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.sparks > span {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--emblem));
+  top: calc(50% + var(--y) * var(--emblem));
+  width: var(--s);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, rgba(140, 210, 255, 0.7) 45%, transparent 70%);
+  box-shadow: 0 0 8px 2px rgba(120, 170, 255, 0.55);
+  opacity: 0;
+  animation: glint 6.5s ease-in-out var(--delay) infinite;
+}
+
+@keyframes glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  80% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  90% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+}
+
+/* ---- The message ---- */
+
+.copy {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  filter: drop-shadow(0 0 14px rgba(90, 150, 255, 0.35));
+}
+
+.titleText {
+  background: linear-gradient(90deg, #d8f7ff, #8ed8ff 28%, #9db3ff 56%, #c7a6ff 82%, #ecceff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dots {
+  color: #c4a6ff;
+}
+
+.dots > span {
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+.dots > span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dots > span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+.tagline {
+  margin: 0;
+  font-size: clamp(12px, 1.3vw, 15px);
+  letter-spacing: 0.14em;
+  color: #aab5f0;
+}
+
+/* ---- The progress console: bar and figure ---- */
+
+.hud {
+  --cut: clamp(14px, 2.2vw, 22px);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+  width: min(660px, 100%);
+  height: clamp(60px, 9vh, 78px);
+  margin-top: clamp(0px, 1vh, 8px);
+  padding-inline: calc(var(--cut) + 12px) calc(var(--cut) + 6px);
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards;
+}
+
+/* the angular frame: a gradient hairline round dark glass, glowing */
+.frame {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 6px rgba(70, 140, 255, 0.5)) drop-shadow(0 0 22px rgba(130, 70, 255, 0.26));
+}
+
+.frame::before,
+.frame::after,
+.hud::after {
+  content: '';
+  position: absolute;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
+}
+
+.frame::before {
+  inset: 0;
+  background: linear-gradient(90deg, #36d7ff, #4f86ff 35%, #9466ff 68%, #e044f8);
+}
+
+.frame::after {
+  inset: 1.5px;
+  background: linear-gradient(180deg, rgba(16, 22, 78, 0.96), rgba(5, 8, 36, 0.97));
+}
+
+/* a flash across the whole console as it reaches 100% */
+.hud::after {
+  inset: 0;
+  background: linear-gradient(90deg, rgba(54, 215, 255, 0.3), rgba(148, 102, 255, 0.24), rgba(224, 68, 248, 0.3));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: clamp(10px, 1.4vh, 14px);
+  border-radius: 999px;
+  background: rgba(4, 7, 30, 0.9);
+  box-shadow:
+    inset 0 0 0 1px rgba(98, 118, 228, 0.32),
+    inset 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.fill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) * var(--progress));
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(90deg, #22d3ee, #3b82f6 40%, #8b5cf6 72%, #e040f8);
+  box-shadow:
+    0 0 10px rgba(56, 189, 248, 0.55),
+    0 0 20px rgba(168, 85, 247, 0.32);
+}
+
+/* a sheen running along it */
+.fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: sheen 2.4s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* the light at its leading edge */
+.tip {
+  position: absolute;
+  top: 50%;
+  left: calc(2px + (100% - 4px) * var(--progress));
+  width: 26px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 16%,
+    rgba(250, 190, 255, 0.95) 24%,
+    rgba(224, 64, 248, 0.5) 42%,
+    rgba(120, 90, 255, 0.18) 60%,
+    transparent 72%
+  );
+  opacity: min(1, calc(var(--progress) * 40));
+  animation: flare 1.6s ease-in-out infinite;
+}
+
+.tip::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70px;
+  height: 2px;
+  translate: -50% -50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 255, 0.85), transparent);
+}
+
+@keyframes flare {
+  0%,
+  100% {
+    transform: scale(0.85);
+  }
+
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.readout {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: flex-end;
+  width: 3.3em;
+  padding-left: 0.32em;
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 0 12px rgba(110, 150, 255, 0.55));
+}
+
+/* the divider between bar and figure */
+.readout::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -8px;
+  bottom: -8px;
+  width: 1.5px;
+  background: linear-gradient(180deg, transparent, rgba(150, 140, 255, 0.85), transparent);
+  transform: skewX(-20deg);
+}
+
+.figure,
+.unit {
+  background: linear-gradient(90deg, #7af0ff, #9dbbff 48%, #c99dff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.unit {
+  margin-left: 0.04em;
+  font-size: 0.58em;
+  font-weight: 700;
+}
+
+.caption {
+  margin: calc(clamp(12px, 2.3vh, 24px) * -0.5) 0 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #6c78bd;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
+}
+
+/* ---- The stages ---- */
+
+.stages {
+  --dot: clamp(38px, 4.4vw, 46px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(660px, 100%);
+  margin: clamp(2px, 1vh, 10px) 0 0;
+  padding: 0;
+  list-style: none;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s backwards;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 4px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: #7883bb;
+  transition: color 0.4s ease;
+}
+
+/* the line from the stage before, ending in an arrowhead */
+.step + .step::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--dot) / 2 - 4px);
+  right: calc(50% + var(--dot) / 2 + 9px);
+  width: calc(100% - var(--dot) - 18px);
+  height: 8px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 8'%3E%3Cpath d='M1 1l4 3-4 3' fill='none' stroke='%23a48cff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      right center / 6px 8px no-repeat,
+    linear-gradient(90deg, rgba(90, 108, 220, 0.1), rgba(130, 140, 255, 0.85)) left center / calc(100% - 2px) 1px no-repeat;
+  opacity: 0.45;
+  transition: opacity 0.5s ease;
+}
+
+/* and chevrons between the labels */
+.step + .step::after {
+  content: '\00BB';
+  position: absolute;
+  top: calc(var(--dot) + 12px);
+  left: 0;
+  translate: -50% 0;
+  font-size: 15px;
+  line-height: 1;
+  color: #a578ff;
+  opacity: 0.45;
+  transition: opacity 0.5s ease;
+}
+
+.step[data-state='done'] + .step::before,
+.step[data-state='done'] + .step::after {
+  opacity: 1;
+}
+
+.dot {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--dot);
+  aspect-ratio: 1;
+  border: 1px solid rgba(104, 122, 222, 0.38);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(34, 46, 132, 0.6), rgba(8, 11, 44, 0.92));
+  color: #7884c4;
+  transition:
+    border-color 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.dot svg {
+  grid-area: 1 / 1;
+  width: 46%;
+  height: 46%;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.dot .check {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+/* in progress: an arc chasing round the icon (before), over a soft glow (after) */
+.dot::before,
+.dot::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.dot::before {
+  inset: -5px;
+  background: conic-gradient(transparent 0turn 0.45turn, #36d7ff 0.8turn, #c56bff 0.996turn, transparent 1turn);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
+
+.dot::after {
+  inset: -12px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(70, 140, 255, 0.45), rgba(150, 80, 255, 0.18) 60%, transparent);
+}
+
+.step[data-state='active'] {
+  color: #e1e8ff;
+}
+
+.step[data-state='active'] .dot {
+  border-color: rgba(120, 160, 255, 0.5);
+  color: #eaf6ff;
+}
+
+.step[data-state='active'] .dot::before {
+  opacity: 1;
+  animation: lap 1.2s linear infinite;
+}
+
+.step[data-state='active'] .dot::after {
+  opacity: 1;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+/* complete: a filled badge with a tick */
+.step[data-state='done'] {
+  color: #c6cff6;
+}
+
+.step[data-state='done'] .dot {
+  border-color: rgba(160, 190, 255, 0.6);
+  background: linear-gradient(135deg, #1fb5ea, #6a5cff 55%, #b84dff);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(90, 120, 255, 0.55);
+}
+
+.step[data-state='done'] .dot svg:not(.check) {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.step[data-state='done'] .dot .check {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- When loading stalls or fails: a way on ---- */
+
+.notice {
+  display: none;
+  justify-items: center;
+  gap: 12px;
+  max-width: 480px;
+}
+
+.screen:is([data-phase='stalled'], [data-phase='failed']) .notice {
+  display: grid;
+  animation: rise 0.5s ease backwards;
+}
+
+.message {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---- 100%, then leaving: the console drops away, the emblem flies at the viewer, the screen dissolves ---- */
+
+.screen[data-phase='complete'] .hud::after {
+  animation: flash 0.9s ease-out;
+}
+
+.screen[data-phase='complete'] .tip {
+  animation: burst 0.8s ease-out forwards;
+}
+
+@keyframes flash {
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes burst {
+  40% {
+    transform: scale(2.2);
+  }
+
+  100% {
+    transform: scale(1.4);
+  }
+}
+
+.screen[data-phase='leaving'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.65s ease 0.25s,
+    visibility 0s linear 0.9s;
+}
+
+.screen[data-phase='leaving'] .emblem {
+  scale: 1.16;
+  opacity: 0;
+  transition:
+    scale 0.9s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.55s ease 0.2s;
+}
+
+.screen[data-phase='leaving'] :is(.copy, .hud, .caption, .stages, .notice) {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.3s ease,
+    translate 0.4s ease;
+}
+
+.screen[data-phase='done'] {
+  display: none;
+}
+
+/* ---- Smaller screens ---- */
+
+@media (max-width: 640px) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+    width: min(420px, 100%);
+  }
+
+  .step {
+    flex-direction: row;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .step + .step::before,
+  .step + .step::after {
+    display: none;
+  }
+
+  .planet {
+    left: -20vmax;
+    top: -17vmax;
+    width: 38vmax;
+  }
+
+  .moon {
+    top: 10%;
+    right: 8%;
+  }
+
+  /* fewer rocks and specks, clear of the stages */
+  .rock:nth-of-type(n + 3),
+  .dust > span:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* Short screens, like a phone on its side: a smaller emblem and everything tighter */
+@media (max-height: 560px) {
+  .screen {
+    --emblem: clamp(84px, 24dvh, 140px);
+    --rise: 40px;
+  }
+
+  .content {
+    gap: 10px;
+    padding-block: 10px;
+  }
+
+  .hud {
+    height: 54px;
+  }
+
+  .caption {
+    display: none;
+  }
+
+  .stages {
+    --dot: 32px;
+  }
+
+  .step {
+    font-size: 11px;
+  }
+}
+
+/* Less motion: everything holds still, and the screen simply fades */
+@media (prefers-reduced-motion: reduce) {
+  .screen *,
+  .screen *::before,
+  .screen *::after {
+    animation: none !important;
+  }
+
+  .screen[data-phase='leaving'] {
+    transition:
+      opacity 0.3s ease,
+      visibility 0s linear 0.3s;
+  }
+
+  .screen[data-phase='leaving'] :is(.emblem, .copy, .hud, .caption, .stages, .notice) {
+    scale: none;
+    translate: none;
+    transition: opacity 0.3s ease;
+  }
+}
