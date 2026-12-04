@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://averon.averon64.workers.dev/sitemap.xml
+Sitemap: https://averon.falconxxx.workers.dev/sitemap.xml
